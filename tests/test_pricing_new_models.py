@@ -1447,7 +1447,10 @@ NOVEMBER_2026_SNAPSHOT_ROUTING = [
     ("gemini-4-carbon-20261210", "gemini-4-carbon"),
     ("gemini-4-neon@eu", "gemini-4-neon"),
     ("qwen4-max-2026-11-16", "qwen4-max"),
-    ("thinkingmachines/Inkling-2-Small:peft:262144", "thinkingmachines/Inkling-2-Small:peft:262144"),
+    (
+        "thinkingmachines/Inkling-2-Small:peft:262144",
+        "thinkingmachines/Inkling-2-Small:peft:262144",
+    ),
     ("thinkingmachines/Inkling-2-Mini:peft:262144", "thinkingmachines/Inkling-2-Mini:peft:262144"),
     # Hy4-flash must resolve to its own key, not fall back to the cheaper
     # non-flash "hy4" (a real bug before this sweep: every Hy4-flash caller
