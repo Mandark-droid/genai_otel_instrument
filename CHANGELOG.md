@@ -11,6 +11,114 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pre-release-check.yml` covers all six Pythons (18 legs) and checks formatting instead of rewriting files.
 - `publish.yml` gains a `gate` job: a release publishes only if the tag's pre-release run succeeded.
 
+## [1.48.2] - 2026-12-03
+
+Pricing-only patch: November 2026 model sweep (models.dev + first-party vendor docs).
+
+### Added
+
+- **Gemini 4 Carbon, Hydrogen and Neon** (Google, released 2026-11-10/12/18). Carbon:
+  input $4, output $20, cache read $0.2 per 1M tokens (promotional launch pricing was
+  $2/$10 through 2026-11-30, rising to $4/$20 on 2026-12-01; the post-promotion rate is
+  stored). Hydrogen: input $1.5, output $7.5, cache read $0.075. Neon: input $3, output
+  $15, cache read $0.15. Input audio is billed at the same per-token rate as text on all
+  three but is not modeled as a separate field. Source: models.dev / google.
+- **Inkling 2 Small and Inkling 2 Mini** (Thinking Machines, released 2026-11-05/20).
+  Small: input $0.3, output $1, cache read $0.03 per 1M tokens. Mini: input $0.15, output
+  $0.5, cache read $0.015. Third-party resellers (Deepinfra, Fireworks, Together, Cloudflare)
+  list different, lower rates; the first-party Thinking Machines rate is used and was
+  cross-checked against Artificial Analysis' published blended price ($0.18/1M for Small,
+  $0.0905/1M for Mini at Thinking Machines' stated 7:2:1 cache:input:output ratio), which
+  matches exactly. Source: models.dev / thinkingmachines.
+- **Qwen4 Max** (Alibaba, released 2026-11-16). Input $1.5, output $4.5, cache read
+  $0.075, cache write $1.875 per 1M tokens. Cross-checked against Alibaba Cloud Model
+  Studio's global-deployment list price of CNY10/CNY30 per 1M tokens. Source: models.dev
+  / alibaba.
+- **GLM-5.4** (Z.AI, released 2026-11-23). Input $1.4, output $4.4, cache read $0.26 per
+  1M tokens, no separate cache-write charge. Confirmed by fetching
+  `docs.z.ai/guides/overview/pricing` directly, since several secondary reports claimed
+  GLM-5.4 was sold only through the GLM Coding Plan subscription with no per-token API
+  price - the vendor's own pricing page lists a per-token rate matching models.dev
+  exactly. Source: models.dev / zai, docs.z.ai.
+- **GLM-5.3-FlashX-Legal** (Z.AI, released 2026-11-02). Input $0.37, output $1.25, cache
+  read $0.075 per 1M tokens, no separate cache-write charge - the same rate as the base
+  FlashX model. Also confirmed via direct fetch of `docs.z.ai/guides/overview/pricing`.
+  Source: models.dev / zai, docs.z.ai.
+- **Muse Ember 1.0** (Meta, released 2026-11-09). Input $0.1, output $0.5, cache read
+  $0.004 per 1M tokens (base tier up to 200K context; above that the vendor charges
+  $0.3/$1.5/$0.012, which the flat per-token schema cannot model, so the base tier is
+  stored). Source: models.dev / meta.
+- **Hy4 Flash** (Tencent, released 2026-11-16, hosted - no first-party API). Input
+  $0.07, output $0.281, cache read $0.003 per 1M tokens. Deepinfra and Fireworks agree on
+  this rate; HuggingFace lists a lower $0.05 input with the same output rate. Before this
+  entry, every "hy4-flash" caller fell back to the cheaper non-flash `hy4` key and was
+  billed at that rate instead. Source: models.dev / deepinfra, fireworks-ai.
+- **DaisyRose-27B** (RadixArk, released 2026-11-18, open-weight, Apache-2.0, hosted - no
+  first-party API). Input $0.15, output $1.875, cache read $0.0375 per 1M tokens.
+  Deepinfra and HuggingFace agree exactly. Source: models.dev / deepinfra, huggingface.
+- **LingSante-3.1-air-VL** (inclusionAI, released 2026-11-19, open-weight
+  health/medicine-tuned vision-language model, hosted - no first-party API). Input $0.06,
+  output $0.18, cache read $0.012 per 1M tokens. Deepinfra and HuggingFace agree exactly.
+  Not to be confused with the separately-listed free-tier Ling-3.0-Flash-Sante on some
+  gateways. Source: models.dev / deepinfra, huggingface.
+- **Ripple 65B Preview** (Ricursive Intelligence, released 2026-11-04, Apache-2.0
+  preview release, hosted on Togetherai only - no first-party API or second corroborating
+  source). Input $0.2, output $0.6, cache read $0.02 per 1M tokens. Source: models.dev /
+  togetherai.
+- **Four OpenAI "Healthcare" SKUs** (released 2026-11-24): `gpt-6-astra-healthcare`
+  ($10/$50/$1 cache read per 1M), `gpt-6.1-sol-healthcare` ($2/$10/$0.1),
+  `gpt-6.2-astra-healthcare` ($8/$40/$0.4 cache read, $10 cache write) and
+  `gpt-6.2-sol-healthcare` ($2/$10/$0.1 cache read, $2.5 cache write). These are the
+  HIPAA/BAA-eligible healthcare endpoints, priced identically to their base model; they
+  get their own key rather than falling back to the base model's price so a future
+  divergence in healthcare-tier pricing isn't silently inherited. Source: models.dev /
+  openai.
+
+  Dashed ('.' -> '-') and provider-prefixed aliases were added for every model above
+  where a vendor id contains a dotted version number, mirroring sibling entries in the
+  same family.
+
+  Deferred (no reliable published price):
+  - **Ultramarine 1 Flash** (Fireworks, developer "Paper Instruments", not a first-party
+    provider in this sweep's scope and not independently corroborated) - third-party
+    trackers disagree by roughly 50% ($0.15/$0.50 vs $0.22/$0.75 per 1M), and sources
+    disagree on whether the weights are even open.
+  - **Olala-v1.0-translate** (OVHcloud) - quotes $0/$0 on models.dev (a free-tier
+    listing); storing a zero would be indistinguishable from a real price and could
+    shadow a paid entry for the same model later, so it is skipped per policy.
+  - Qwen3-VL-30B-A3B's OVHcloud re-listing and Tencent HY4 (non-flash) reappeared in this
+    month's candidate set but are already priced (via Alibaba and a prior sweep
+    respectively); left untouched since the first-party/earlier price wins on conflict.
+
+- **Collision safety check**: every key in the pre-sweep pricing file, every key in the
+  post-sweep file, and every models.dev model id (bare and provider-prefixed, ~15,000
+  names) were resolved through `CostCalculator._normalize_model_name` against both the
+  old and new tables. 335 names changed resolution; all are either a previously-unpriced
+  name now resolving to its correct new key, or a genuine bug fix:
+  - Every `*hy4-flash*` name previously fell back to the non-flash `hy4` price ($0.417/
+    $1.2505 per 1k vs the correct $0.07/$0.281); now resolves to its own key.
+  - The dashed `glm-5-3-flashx-legal` (and `zai/glm-5-3-flashx-legal`) previously had no
+    matching key at all and fell all the way through to the base `glm-5-3` price
+    ($1.4/$4.4 per 1M - roughly 4x too expensive) instead of the Legal variant's $0.37/
+    $1.25; now resolves correctly.
+  - The four Healthcare SKUs and the dotted `glm-5.3-flashx-legal` previously fell back
+    to their base model at the *same* price (harmless); they now resolve to their own
+    dedicated key.
+  No previously-correct resolution changed price.
+
+- **Regression tests** extended in `tests/test_pricing_new_models.py`: one row per new
+  chat model, dated-snapshot routing rows for each new family (asserting they do not
+  collapse onto a shorter sibling), and two dedicated regression tests for the
+  hy4-flash and glm-5-3-flashx-legal mis-billing bugs above.
+
+### Pricing data sources
+
+Refreshed for this sweep: models.dev, cross-referenced against first-party docs
+(`docs.z.ai/guides/overview/pricing`, Alibaba Cloud Model Studio, Artificial Analysis'
+published blended pricing for Thinking Machines models) and the in-scope hosting
+providers (Deepinfra, Fireworks, HuggingFace, Togetherai) for open-weight models with no
+first-party API. First-party pricing always wins on conflict with a reseller's markup.
+
 ## [1.48.1] - 2026-11-18
 
 Pricing-only patch: GPT-6.2 Astra and GPT-6.2 Sol.

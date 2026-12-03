@@ -9784,6 +9784,321 @@
       "cacheWritePrice": 0.0025,
       "note": "GPT-6.2 Sol. input $2/1M, output $10/1M, cache read $0.1/1M, cache write $2.5/1M (30-minute write; the 12-hour write is $5/1M). Released 2026-11-17. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M, cache write $5/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: developers.openai.com/api/docs/pricing, checked 2026-11-18"
     },
+    "gpt-6-astra-healthcare": {
+      "promptPrice": 0.01,
+      "completionPrice": 0.05,
+      "cacheReadPrice": 0.001,
+      "note": "GPT-6 Astra Healthcare. input $10/1M, output $50/1M, cache read $1/1M - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6 Astra model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $20/1M, output $75/1M, cache read $2/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "openai/gpt-6-astra-healthcare": {
+      "promptPrice": 0.01,
+      "completionPrice": 0.05,
+      "cacheReadPrice": 0.001,
+      "note": "GPT-6 Astra Healthcare. input $10/1M, output $50/1M, cache read $1/1M - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6 Astra model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $20/1M, output $75/1M, cache read $2/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6.1-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "note": "GPT-6.1 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.1 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6-1-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "note": "GPT-6.1 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.1 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "openai/gpt-6.1-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "note": "GPT-6.1 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.1 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6.2-astra-healthcare": {
+      "promptPrice": 0.008,
+      "completionPrice": 0.04,
+      "cacheReadPrice": 0.0004,
+      "cacheWritePrice": 0.01,
+      "note": "GPT-6.2 Astra Healthcare. input $8/1M, output $40/1M, cache read $0.4/1M, cache write $10/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Astra model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $16/1M, output $60/1M, cache read $0.8/1M, cache write $20/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6-2-astra-healthcare": {
+      "promptPrice": 0.008,
+      "completionPrice": 0.04,
+      "cacheReadPrice": 0.0004,
+      "cacheWritePrice": 0.01,
+      "note": "GPT-6.2 Astra Healthcare. input $8/1M, output $40/1M, cache read $0.4/1M, cache write $10/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Astra model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $16/1M, output $60/1M, cache read $0.8/1M, cache write $20/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "openai/gpt-6.2-astra-healthcare": {
+      "promptPrice": 0.008,
+      "completionPrice": 0.04,
+      "cacheReadPrice": 0.0004,
+      "cacheWritePrice": 0.01,
+      "note": "GPT-6.2 Astra Healthcare. input $8/1M, output $40/1M, cache read $0.4/1M, cache write $10/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Astra model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $16/1M, output $60/1M, cache read $0.8/1M, cache write $20/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6.2-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "GPT-6.2 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M, cache write $2.5/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M, cache write $5/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gpt-6-2-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "GPT-6.2 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M, cache write $2.5/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M, cache write $5/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "openai/gpt-6.2-sol-healthcare": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "GPT-6.2 Sol Healthcare. input $2/1M, output $10/1M, cache read $0.1/1M, cache write $2.5/1M (30-minute write) - the HIPAA/BAA-eligible healthcare SKU, priced identically to the base GPT-6.2 Sol model. Released 2026-11-24. Above 272000 tokens of context the vendor charges input $4/1M, output $15/1M, cache read $0.2/1M, cache write $5/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / openai"
+    },
+    "gemini-4-carbon": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "note": "Gemini 4 Carbon. input $4/1M, output $20/1M, cache read $0.2/1M (input audio also $4/1M, not modeled separately). Released 2026-11-10. 1048576 context. Promotional launch pricing was $2/$10 through 2026-11-30, rising to $4/$20 on 2026-12-01; this stores the current post-promotion rate. Source: models.dev / google"
+    },
+    "gemini/gemini-4-carbon": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "note": "Gemini 4 Carbon. input $4/1M, output $20/1M, cache read $0.2/1M (input audio also $4/1M, not modeled separately). Released 2026-11-10. 1048576 context. Promotional launch pricing was $2/$10 through 2026-11-30, rising to $4/$20 on 2026-12-01; this stores the current post-promotion rate. Source: models.dev / google"
+    },
+    "gemini-4-hydrogen": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0075,
+      "cacheReadPrice": 7.5e-05,
+      "note": "Gemini 4 Hydrogen. input $1.5/1M, output $7.5/1M, cache read $0.075/1M (input audio also $1.5/1M, not modeled separately). Released 2026-11-12. 1048576 context. Source: models.dev / google"
+    },
+    "gemini/gemini-4-hydrogen": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0075,
+      "cacheReadPrice": 7.5e-05,
+      "note": "Gemini 4 Hydrogen. input $1.5/1M, output $7.5/1M, cache read $0.075/1M (input audio also $1.5/1M, not modeled separately). Released 2026-11-12. 1048576 context. Source: models.dev / google"
+    },
+    "gemini-4-neon": {
+      "promptPrice": 0.003,
+      "completionPrice": 0.015,
+      "cacheReadPrice": 0.00015,
+      "note": "Gemini 4 Neon. input $3/1M, output $15/1M, cache read $0.15/1M (input audio also $3/1M, not modeled separately). Released 2026-11-18. 1048576 context. Source: models.dev / google"
+    },
+    "gemini/gemini-4-neon": {
+      "promptPrice": 0.003,
+      "completionPrice": 0.015,
+      "cacheReadPrice": 0.00015,
+      "note": "Gemini 4 Neon. input $3/1M, output $15/1M, cache read $0.15/1M (input audio also $3/1M, not modeled separately). Released 2026-11-18. 1048576 context. Source: models.dev / google"
+    },
+    "inkling-2-small": {
+      "promptPrice": 0.0003,
+      "completionPrice": 0.001,
+      "cacheReadPrice": 3e-05,
+      "note": "Inkling 2 Small (Thinking Machines). input $0.3/1M, output $1/1M, cache read $0.03/1M. Released 2026-11-05. 1048576 context. Confirmed against Artificial Analysis' blended $0.18/1M rate at its published 7:2:1 cache:input:output ratio. Third-party resellers (Deepinfra, Fireworks, Together) list lower rates; the first-party Thinking Machines rate wins. Source: models.dev / thinkingmachines"
+    },
+    "thinkingmachines/Inkling-2-Small": {
+      "promptPrice": 0.0003,
+      "completionPrice": 0.001,
+      "cacheReadPrice": 3e-05,
+      "note": "Inkling 2 Small (Thinking Machines). input $0.3/1M, output $1/1M, cache read $0.03/1M. Released 2026-11-05. 1048576 context. Confirmed against Artificial Analysis' blended $0.18/1M rate at its published 7:2:1 cache:input:output ratio. Third-party resellers (Deepinfra, Fireworks, Together) list lower rates; the first-party Thinking Machines rate wins. Source: models.dev / thinkingmachines"
+    },
+    "thinkingmachines/Inkling-2-Small:peft:262144": {
+      "promptPrice": 0.0003,
+      "completionPrice": 0.001,
+      "cacheReadPrice": 3e-05,
+      "note": "Inkling 2 Small PEFT variant, same rate as the base model. Source: models.dev / thinkingmachines"
+    },
+    "inkling-2-mini": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 1.5e-05,
+      "note": "Inkling 2 Mini (Thinking Machines). input $0.15/1M, output $0.5/1M, cache read $0.015/1M. Released 2026-11-20. 1048576 context. Confirmed against Artificial Analysis' blended $0.0905/1M rate at its published 7:2:1 cache:input:output ratio. Third-party resellers list lower rates; the first-party Thinking Machines rate wins. Source: models.dev / thinkingmachines"
+    },
+    "thinkingmachines/Inkling-2-Mini": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 1.5e-05,
+      "note": "Inkling 2 Mini (Thinking Machines). input $0.15/1M, output $0.5/1M, cache read $0.015/1M. Released 2026-11-20. 1048576 context. Confirmed against Artificial Analysis' blended $0.0905/1M rate at its published 7:2:1 cache:input:output ratio. Third-party resellers list lower rates; the first-party Thinking Machines rate wins. Source: models.dev / thinkingmachines"
+    },
+    "thinkingmachines/Inkling-2-Mini:peft:262144": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 1.5e-05,
+      "note": "Inkling 2 Mini PEFT variant, same rate as the base model. Source: models.dev / thinkingmachines"
+    },
+    "qwen4-max": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0045,
+      "cacheReadPrice": 7.5e-05,
+      "cacheWritePrice": 0.001875,
+      "note": "Qwen4 Max. input $1.5/1M, output $4.5/1M, cache read $0.075/1M, cache write $1.875/1M. Released 2026-11-16. 1000000 context. Confirmed against Alibaba Cloud Model Studio's global-deployment list price of CNY10/CNY30 per 1M tokens. Source: models.dev / alibaba"
+    },
+    "qwen-qwen4-max": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0045,
+      "cacheReadPrice": 7.5e-05,
+      "cacheWritePrice": 0.001875,
+      "note": "Qwen4 Max. input $1.5/1M, output $4.5/1M, cache read $0.075/1M, cache write $1.875/1M. Released 2026-11-16. 1000000 context. Source: models.dev / alibaba"
+    },
+    "Qwen/Qwen4-Max": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0045,
+      "cacheReadPrice": 7.5e-05,
+      "cacheWritePrice": 0.001875,
+      "note": "Qwen4 Max. input $1.5/1M, output $4.5/1M, cache read $0.075/1M, cache write $1.875/1M. Released 2026-11-16. 1000000 context. Source: models.dev / alibaba"
+    },
+    "glm-5.4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Confirmed via direct fetch of docs.z.ai/guides/overview/pricing on 2026-12-03. Source: models.dev / zai, docs.z.ai"
+    },
+    "glm-5-4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai/glm-5.4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai/glm-5-4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zhipuai/glm-5.4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai-org/GLM-5.4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai-org/GLM-5-4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00026,
+      "note": "GLM-5.4. input $1.4/1M, output $4.4/1M, cache read $0.26/1M, no separate cache-write charge. Released 2026-11-23. 1048576 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "glm-5.3-flashx-legal": {
+      "promptPrice": 0.00037,
+      "completionPrice": 0.00125,
+      "cacheReadPrice": 7.5e-05,
+      "note": "GLM-5.3 FlashX Legal. input $0.37/1M, output $1.25/1M, cache read $0.075/1M, no separate cache-write charge; same rate as the base FlashX model. Released 2026-11-02. 1000000 context. Confirmed via direct fetch of docs.z.ai/guides/overview/pricing on 2026-12-03. Source: models.dev / zai, docs.z.ai"
+    },
+    "glm-5-3-flashx-legal": {
+      "promptPrice": 0.00037,
+      "completionPrice": 0.00125,
+      "cacheReadPrice": 7.5e-05,
+      "note": "GLM-5.3 FlashX Legal. input $0.37/1M, output $1.25/1M, cache read $0.075/1M, no separate cache-write charge; same rate as the base FlashX model. Released 2026-11-02. 1000000 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai/glm-5.3-flashx-legal": {
+      "promptPrice": 0.00037,
+      "completionPrice": 0.00125,
+      "cacheReadPrice": 7.5e-05,
+      "note": "GLM-5.3 FlashX Legal. input $0.37/1M, output $1.25/1M, cache read $0.075/1M, no separate cache-write charge; same rate as the base FlashX model. Released 2026-11-02. 1000000 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zai/glm-5-3-flashx-legal": {
+      "promptPrice": 0.00037,
+      "completionPrice": 0.00125,
+      "cacheReadPrice": 7.5e-05,
+      "note": "GLM-5.3 FlashX Legal. input $0.37/1M, output $1.25/1M, cache read $0.075/1M, no separate cache-write charge; same rate as the base FlashX model. Released 2026-11-02. 1000000 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "zhipuai/glm-5.3-flashx-legal": {
+      "promptPrice": 0.00037,
+      "completionPrice": 0.00125,
+      "cacheReadPrice": 7.5e-05,
+      "note": "GLM-5.3 FlashX Legal. input $0.37/1M, output $1.25/1M, cache read $0.075/1M, no separate cache-write charge; same rate as the base FlashX model. Released 2026-11-02. 1000000 context. Source: models.dev / zai, docs.z.ai"
+    },
+    "muse-ember-1.0": {
+      "promptPrice": 0.0001,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 4e-06,
+      "note": "Muse Ember 1.0 (Meta). input $0.1/1M, output $0.5/1M, cache read $0.004/1M. Released 2026-11-09. 1048576 context. Above 200000 tokens of context the vendor charges input $0.3/1M, output $1.5/1M, cache read $0.012/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / meta"
+    },
+    "muse-ember-1-0": {
+      "promptPrice": 0.0001,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 4e-06,
+      "note": "Muse Ember 1.0 (Meta). input $0.1/1M, output $0.5/1M, cache read $0.004/1M. Released 2026-11-09. 1048576 context. Above 200000 tokens of context the vendor charges input $0.3/1M, output $1.5/1M, cache read $0.012/1M; the flat per-token schema cannot model context-dependent tiers, so the base tier is stored. Source: models.dev / meta"
+    },
+    "muse-ember": {
+      "promptPrice": 0.0001,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 4e-06,
+      "note": "Muse Ember 1.0 (Meta). input $0.1/1M, output $0.5/1M, cache read $0.004/1M. Released 2026-11-09. 1048576 context. Source: models.dev / meta"
+    },
+    "meta/muse-ember-1.0": {
+      "promptPrice": 0.0001,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 4e-06,
+      "note": "Muse Ember 1.0 (Meta). input $0.1/1M, output $0.5/1M, cache read $0.004/1M. Released 2026-11-09. 1048576 context. Source: models.dev / meta"
+    },
+    "hy4-flash": {
+      "promptPrice": 7e-05,
+      "completionPrice": 0.000281,
+      "cacheReadPrice": 3e-06,
+      "note": "Tencent HY4 Flash. input $0.07/1M, output $0.281/1M, cache read $0.003/1M. Released 2026-11-16. 1048576 context. Deepinfra and Fireworks agree on this rate; HuggingFace lists a lower $0.05/1M input with the same output rate. No first-party Tencent API lists this model, so the hosting rate is used, consistent with the existing hy4/hy4-preview entries. Source: models.dev / deepinfra, fireworks-ai"
+    },
+    "tencent/hy4-flash": {
+      "promptPrice": 7e-05,
+      "completionPrice": 0.000281,
+      "cacheReadPrice": 3e-06,
+      "note": "Tencent HY4 Flash. input $0.07/1M, output $0.281/1M, cache read $0.003/1M. Released 2026-11-16. 1048576 context. Source: models.dev / deepinfra, fireworks-ai"
+    },
+    "daisyrose-27b": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.001875,
+      "cacheReadPrice": 3.75e-05,
+      "note": "DaisyRose-27B (RadixArk). input $0.15/1M, output $1.875/1M, cache read $0.0375/1M. Released 2026-11-18. 262144 context. Open-weight (Apache 2.0) model with no first-party API; Deepinfra and HuggingFace agree exactly on this hosting rate. Source: models.dev / deepinfra, huggingface"
+    },
+    "RadixArk/DaisyRose-27B": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.001875,
+      "cacheReadPrice": 3.75e-05,
+      "note": "DaisyRose-27B (RadixArk). input $0.15/1M, output $1.875/1M, cache read $0.0375/1M. Released 2026-11-18. 262144 context. Source: models.dev / deepinfra, huggingface"
+    },
+    "lingsante-3.1-air-vl": {
+      "promptPrice": 6e-05,
+      "completionPrice": 0.00018,
+      "cacheReadPrice": 1.2e-05,
+      "note": "LingSante-3.1-air-VL (inclusionAI). input $0.06/1M, output $0.18/1M, cache read $0.012/1M. Released 2026-11-19. 131072 context. Open-weight health/medicine-tuned vision-language model; Deepinfra and HuggingFace agree exactly on this hosting rate. Not to be confused with the separately-listed free-tier Ling-3.0-Flash-Sante on some gateways - this snapshot is a paid entry. Source: models.dev / deepinfra, huggingface"
+    },
+    "lingsante-3-1-air-vl": {
+      "promptPrice": 6e-05,
+      "completionPrice": 0.00018,
+      "cacheReadPrice": 1.2e-05,
+      "note": "LingSante-3.1-air-VL (inclusionAI). input $0.06/1M, output $0.18/1M, cache read $0.012/1M. Released 2026-11-19. 131072 context. Source: models.dev / deepinfra, huggingface"
+    },
+    "inclusionAI/LingSante-3.1-air-VL": {
+      "promptPrice": 6e-05,
+      "completionPrice": 0.00018,
+      "cacheReadPrice": 1.2e-05,
+      "note": "LingSante-3.1-air-VL (inclusionAI). input $0.06/1M, output $0.18/1M, cache read $0.012/1M. Released 2026-11-19. 131072 context. Source: models.dev / deepinfra, huggingface"
+    },
+    "ripple-65b-preview": {
+      "promptPrice": 0.0002,
+      "completionPrice": 0.0006,
+      "cacheReadPrice": 2e-05,
+      "note": "Ripple 65B Preview (Ricursive Intelligence). input $0.2/1M, output $0.6/1M, cache read $0.02/1M. Released 2026-11-04. 131072 context. Apache-2.0 preview release; Togetherai is the only in-scope host, no corroborating second source. Source: models.dev / togetherai"
+    },
+    "ricursive-ai/ripple-65b-preview": {
+      "promptPrice": 0.0002,
+      "completionPrice": 0.0006,
+      "cacheReadPrice": 2e-05,
+      "note": "Ripple 65B Preview (Ricursive Intelligence). input $0.2/1M, output $0.6/1M, cache read $0.02/1M. Released 2026-11-04. 131072 context. Source: models.dev / togetherai"
+    },
     "global.openai.gpt-6.1-terra": {
       "promptPrice": 0.001,
       "completionPrice": 0.005,
@@ -10716,6 +11031,57 @@
     "gemini/gemini-2.5-pro-preview-tts": "2026-11-06",
     "speechmatics/standard": "2026-11-06",
     "deepgram/whisper": "2026-11-06",
-    "deepgram/whisper-large": "2026-11-06"
+    "deepgram/whisper-large": "2026-11-06",
+    "gpt-6-astra-healthcare": "2026-12-03",
+    "openai/gpt-6-astra-healthcare": "2026-12-03",
+    "gpt-6.1-sol-healthcare": "2026-12-03",
+    "gpt-6-1-sol-healthcare": "2026-12-03",
+    "openai/gpt-6.1-sol-healthcare": "2026-12-03",
+    "gpt-6.2-astra-healthcare": "2026-12-03",
+    "gpt-6-2-astra-healthcare": "2026-12-03",
+    "openai/gpt-6.2-astra-healthcare": "2026-12-03",
+    "gpt-6.2-sol-healthcare": "2026-12-03",
+    "gpt-6-2-sol-healthcare": "2026-12-03",
+    "openai/gpt-6.2-sol-healthcare": "2026-12-03",
+    "gemini-4-carbon": "2026-12-03",
+    "gemini/gemini-4-carbon": "2026-12-03",
+    "gemini-4-hydrogen": "2026-12-03",
+    "gemini/gemini-4-hydrogen": "2026-12-03",
+    "gemini-4-neon": "2026-12-03",
+    "gemini/gemini-4-neon": "2026-12-03",
+    "inkling-2-small": "2026-12-03",
+    "thinkingmachines/Inkling-2-Small": "2026-12-03",
+    "thinkingmachines/Inkling-2-Small:peft:262144": "2026-12-03",
+    "inkling-2-mini": "2026-12-03",
+    "thinkingmachines/Inkling-2-Mini": "2026-12-03",
+    "thinkingmachines/Inkling-2-Mini:peft:262144": "2026-12-03",
+    "qwen4-max": "2026-12-03",
+    "qwen-qwen4-max": "2026-12-03",
+    "Qwen/Qwen4-Max": "2026-12-03",
+    "glm-5.4": "2026-12-03",
+    "glm-5-4": "2026-12-03",
+    "zai/glm-5.4": "2026-12-03",
+    "zai/glm-5-4": "2026-12-03",
+    "zhipuai/glm-5.4": "2026-12-03",
+    "zai-org/GLM-5.4": "2026-12-03",
+    "zai-org/GLM-5-4": "2026-12-03",
+    "glm-5.3-flashx-legal": "2026-12-03",
+    "glm-5-3-flashx-legal": "2026-12-03",
+    "zai/glm-5.3-flashx-legal": "2026-12-03",
+    "zai/glm-5-3-flashx-legal": "2026-12-03",
+    "zhipuai/glm-5.3-flashx-legal": "2026-12-03",
+    "muse-ember-1.0": "2026-12-03",
+    "muse-ember-1-0": "2026-12-03",
+    "muse-ember": "2026-12-03",
+    "meta/muse-ember-1.0": "2026-12-03",
+    "hy4-flash": "2026-12-03",
+    "tencent/hy4-flash": "2026-12-03",
+    "daisyrose-27b": "2026-12-03",
+    "RadixArk/DaisyRose-27B": "2026-12-03",
+    "lingsante-3.1-air-vl": "2026-12-03",
+    "lingsante-3-1-air-vl": "2026-12-03",
+    "inclusionAI/LingSante-3.1-air-VL": "2026-12-03",
+    "ripple-65b-preview": "2026-12-03",
+    "ricursive-ai/ripple-65b-preview": "2026-12-03"
   }
 }
