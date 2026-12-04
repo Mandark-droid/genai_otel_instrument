@@ -132,7 +132,7 @@ add it via `custom_pricing_json` or open an issue.
 
 ## Supported Providers
 
-The pricing file carries **1600+ chat models**, covering roughly 83% of the
+The pricing file carries **1700+ chat models**, covering roughly 83% of the
 priced catalogue on models.dev. Coverage is deliberately limited to first-party
 providers and the major clouds that resell under their own SKUs — gateway and
 router listings are excluded, because they re-price the same underlying model
@@ -142,16 +142,16 @@ and the recorded cost would then depend on which aggregator was indexed first.
 |----------|--------|--------------|
 | OpenAI | GPT-6 Astra/Luna/Sol, GPT-6.1 Sol/Terra, GPT Image 2.6/2.5/2/1.5/1 Mini, GPT-Live 1, gpt-realtime-2.1, gpt-transcribe, GPT-5.5 series, GPT-4o, GPT-4 Turbo, o1/o3, embeddings (50+) | Per token (prompt/completion) |
 | Anthropic | Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5, Claude Fable 5.1, Claude Opus 5, Claude Sonnet 5, Claude 3.5/3 series (20+) | Per token + cache pricing |
-| Google AI | Gemini 4 Argon, Nano Banana 2.1, Gemini 3.8 Flash / Flash TTS / Live, Gemini 3.5 Transcribe, Gemini 3.7 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash / Flash Lite, Gemini 3.1/2.5 Pro/Flash, Gemini Decision 1 (decisions), PaLM 2 (35+) | Per token |
+| Google AI | Gemini 4 Neon/Hydrogen/Carbon, Gemini 4 Argon, Nano Banana 2.1, Gemini 3.8 Flash / Flash TTS / Live, Gemini 3.5 Transcribe, Gemini 3.7 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash / Flash Lite, Gemini 3.1/2.5 Pro/Flash, Gemini Decision 1 (decisions), PaLM 2 (35+) | Per token |
 | AWS Bedrock | Titan, Claude, Llama, Mistral (25+) | Per token |
 | Azure OpenAI | Same as OpenAI | Per token |
 | Cohere | Command A/R/R+, North Mini Code, Embed v4/v3, rerankers (15+) | Per token |
 | Mistral AI | Large 4/Medium/Small, Mixtral, Voxtral 3 transcription and TTS, embeddings (25+) | Per token |
 | Moonshot AI | Kimi K3.1 Pro / Highspeed, Kimi K3, Kimi K2.7 Code, K2.6, K2.5, Kimi Latest (20+) | Per token + cache pricing |
-| Alibaba / Qwen | Qwen3.8-Max Prime, Qwen3.8-Max, Qwen-Image 2.1 Pro, Qwen3.8 Omni Flash, Qwen3.8 Flash, Qwen3.8 27B, Qwen3.7 Flash/Max, Qwen3.6 series (40+) | Per token |
-| Thinking Machines | Inkling, Inkling Small | Per token |
+| Alibaba / Qwen | Qwen4 Max, Qwen3.8-Max Prime, Qwen3.8-Max, Qwen-Image 2.1 Pro, Qwen3.8 Omni Flash, Qwen3.8 Flash, Qwen3.8 27B, Qwen3.7 Flash/Max, Qwen3.6 series (40+) | Per token |
+| Thinking Machines | Inkling 2 Small/Mini, Inkling, Inkling Small | Per token |
 | Xiaomi | MiMo V2.6 Flash/Pro/UltraSpeed, MiMo V2.5 Pro/UltraSpeed, MiMo V2 Flash/Omni/Pro (9+) | Per token + cache pricing |
-| Zhipu / Z.AI | GLM-5.3 Prime, GLM-5.3, GLM-5.3-FlashX, GLM-5.3-Flash, GLM-5.2, GLM-5.1, GLM-5 series | Per token + cache pricing |
+| Zhipu / Z.AI | GLM-5.4, GLM-5.3 Prime, GLM-5.3, GLM-5.3-FlashX / FlashX-Legal, GLM-5.3-Flash, GLM-5.2, GLM-5.1, GLM-5 series | Per token + cache pricing |
 | Meituan | LongCat-2.5, LongCat-2.0, LongCat Flash Chat | Per token (cache free) |
 | Sakana AI | Sakana Namazu, Fugu Ultra | Per token + cache pricing |
 | Nvidia | Nemotron 3.5 Super / Lightning, Nemotron 3 Ultra, Nemotron 4/Nano/Super (15+) | Per token |

@@ -1385,3 +1385,106 @@ def test_gpt_6_2_priced(calc, model, prompt_price, completion_price, cache_read,
         model, {"prompt_tokens": 1000, "completion_tokens": 0}, "chat"
     )
     assert plain["prompt"] == pytest.approx(prompt_price)
+
+
+# --- November 2026 sweep -----------------------------------------------------
+# models.dev + first-party vendor docs (Google, Thinking Machines, Alibaba,
+# Z.AI, Meta, OpenAI) checked 2026-12-03. Four OpenAI "Healthcare" SKUs are
+# priced identically to their base model but get their own key so a future
+# divergence in HIPAA/BAA pricing doesn't silently inherit the base price.
+NOVEMBER_2026_MODELS = [
+    ("gemini-4-carbon", 0.004, 0.02),
+    ("gemini/gemini-4-carbon", 0.004, 0.02),
+    ("gemini-4-hydrogen", 0.0015, 0.0075),
+    ("gemini/gemini-4-hydrogen", 0.0015, 0.0075),
+    ("gemini-4-neon", 0.003, 0.015),
+    ("gemini/gemini-4-neon", 0.003, 0.015),
+    ("inkling-2-small", 0.0003, 0.001),
+    ("thinkingmachines/Inkling-2-Small", 0.0003, 0.001),
+    ("inkling-2-mini", 0.00015, 0.0005),
+    ("thinkingmachines/Inkling-2-Mini", 0.00015, 0.0005),
+    ("qwen4-max", 0.0015, 0.0045),
+    ("Qwen/Qwen4-Max", 0.0015, 0.0045),
+    ("glm-5.4", 0.0014, 0.0044),
+    ("glm-5-4", 0.0014, 0.0044),
+    ("zai/glm-5.4", 0.0014, 0.0044),
+    ("glm-5.3-flashx-legal", 0.00037, 0.00125),
+    ("glm-5-3-flashx-legal", 0.00037, 0.00125),
+    ("zai/glm-5.3-flashx-legal", 0.00037, 0.00125),
+    ("muse-ember-1.0", 0.0001, 0.0005),
+    ("muse-ember-1-0", 0.0001, 0.0005),
+    ("muse-ember", 0.0001, 0.0005),
+    ("hy4-flash", 7e-05, 0.000281),
+    ("tencent/hy4-flash", 7e-05, 0.000281),
+    ("daisyrose-27b", 0.00015, 0.001875),
+    ("RadixArk/DaisyRose-27B", 0.00015, 0.001875),
+    ("lingsante-3.1-air-vl", 6e-05, 0.00018),
+    ("inclusionAI/LingSante-3.1-air-VL", 6e-05, 0.00018),
+    ("ripple-65b-preview", 0.0002, 0.0006),
+    ("ricursive-ai/ripple-65b-preview", 0.0002, 0.0006),
+    ("gpt-6-astra-healthcare", 0.01, 0.05),
+    ("gpt-6.1-sol-healthcare", 0.002, 0.01),
+    ("gpt-6-1-sol-healthcare", 0.002, 0.01),
+    ("gpt-6.2-astra-healthcare", 0.008, 0.04),
+    ("gpt-6-2-astra-healthcare", 0.008, 0.04),
+    ("gpt-6.2-sol-healthcare", 0.002, 0.01),
+    ("gpt-6-2-sol-healthcare", 0.002, 0.01),
+]
+
+
+@pytest.mark.parametrize("model,prompt_price,completion_price", NOVEMBER_2026_MODELS)
+def test_november_2026_model_cost(calc, model, prompt_price, completion_price):
+    usage = {"prompt_tokens": 1000, "completion_tokens": 1000}
+    costs = calc.calculate_granular_cost(model, usage, "chat")
+    assert costs["prompt"] == pytest.approx(prompt_price)
+    assert costs["completion"] == pytest.approx(completion_price)
+    assert costs["total"] == pytest.approx(prompt_price + completion_price)
+
+
+# Dated-snapshot routing for each new family: a novel suffix must land on the
+# new key, not collapse onto a shorter, unrelated sibling.
+NOVEMBER_2026_SNAPSHOT_ROUTING = [
+    ("gemini-4-carbon-20261210", "gemini-4-carbon"),
+    ("gemini-4-neon@eu", "gemini-4-neon"),
+    ("qwen4-max-2026-11-16", "qwen4-max"),
+    (
+        "thinkingmachines/Inkling-2-Small:peft:262144",
+        "thinkingmachines/Inkling-2-Small:peft:262144",
+    ),
+    ("thinkingmachines/Inkling-2-Mini:peft:262144", "thinkingmachines/Inkling-2-Mini:peft:262144"),
+    # Hy4-flash must resolve to its own key, not fall back to the cheaper
+    # non-flash "hy4" (a real bug before this sweep: every Hy4-flash caller
+    # was billed at the Hy4 rate because no "hy4-flash" key existed).
+    ("accounts/fireworks/models/hy4-flash", "hy4-flash"),
+    ("tencent/Hy4-flash", "tencent/hy4-flash"),
+    # GLM-5.3-FlashX-Legal's dashed form must resolve to the Legal variant,
+    # not fall through to the base GLM-5.3 price (a real ~4x overbilling bug
+    # before this sweep: "glm-5-3-flashx-legal" had no dashed key, so it
+    # collapsed onto "glm-5-3" at $1.4/$4.4 instead of $0.37/$1.25).
+    ("glm-5-3-flashx-legal-20261124", "glm-5-3-flashx-legal"),
+    ("zai/glm-5-3-flashx-legal", "zai/glm-5-3-flashx-legal"),
+    ("gpt-6.2-astra-healthcare-2026-11-24", "gpt-6.2-astra-healthcare"),
+]
+
+
+@pytest.mark.parametrize("requested,expected_key", NOVEMBER_2026_SNAPSHOT_ROUTING)
+def test_november_2026_snapshot_alias_routing(calc, requested, expected_key):
+    assert calc._normalize_model_name(requested, "chat") == expected_key
+
+
+def test_glm_5_3_flashx_legal_dashed_alias_does_not_fall_back_to_base_glm_5_3(calc):
+    """The specific regression above, stated as its own case."""
+    usage = {"prompt_tokens": 1000, "completion_tokens": 0}
+    legal = calc.calculate_granular_cost("glm-5-3-flashx-legal", usage, "chat")
+    base = calc.calculate_granular_cost("glm-5-3", usage, "chat")
+    assert legal["prompt"] < base["prompt"]
+    assert legal["prompt"] == pytest.approx(0.00037)
+
+
+def test_hy4_flash_does_not_fall_back_to_hy4(calc):
+    """The specific regression above, stated as its own case."""
+    usage = {"prompt_tokens": 1000, "completion_tokens": 0}
+    flash = calc.calculate_granular_cost("hy4-flash", usage, "chat")
+    base = calc.calculate_granular_cost("hy4", usage, "chat")
+    assert flash["prompt"] < base["prompt"]
+    assert flash["prompt"] == pytest.approx(7e-05)
