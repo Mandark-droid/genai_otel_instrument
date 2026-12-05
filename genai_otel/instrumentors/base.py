@@ -848,17 +848,27 @@ def _get_custom_cost_calculator(custom_pricing_json: str) -> "CostCalculator":
 # call was wrapped twice (instance wrapper over class wrapper), producing a
 # duplicate nested span and double-counted token/cost metrics.
 _BASE_URL_CLAIMS: Dict[str, str] = {}
+# Claims whose instrumentor also traces the async client. Only these make the
+# generic instrumentors skip an async client: an aggregator that wraps only the
+# sync client (OpenRouter, CometAPI) would otherwise leave async calls untraced.
+_ASYNC_BASE_URL_CLAIMS: set = set()
 _BASE_URL_CLAIMS_LOCK = threading.Lock()
 
 
-def register_base_url_claim(domain_substring: str, instrumentor_name: str) -> None:
+def register_base_url_claim(
+    domain_substring: str, instrumentor_name: str, covers_async: bool = False
+) -> None:
     """Claim clients whose base_url contains ``domain_substring`` for a dedicated instrumentor.
 
     Called by aggregator instrumentors when they activate. Registration is
-    idempotent; claims apply only for the lifetime of the process.
+    idempotent; claims apply only for the lifetime of the process. Pass
+    ``covers_async=True`` only when the instrumentor traces the async client too.
     """
+    domain = domain_substring.lower()
     with _BASE_URL_CLAIMS_LOCK:
-        _BASE_URL_CLAIMS[domain_substring.lower()] = instrumentor_name
+        _BASE_URL_CLAIMS[domain] = instrumentor_name
+        if covers_async:
+            _ASYNC_BASE_URL_CLAIMS.add(domain)
 
 
 # Attribute paths walked to find the SDK client's base URL, in order. Wrapped
@@ -957,13 +967,16 @@ def _server_attributes(instance: Any) -> Dict[str, Any]:
     return {}
 
 
-def find_base_url_claim(base_url: Any) -> Optional[str]:
-    """Return the name of the dedicated instrumentor claiming ``base_url``, or None."""
+def find_base_url_claim(base_url: Any, async_client: bool = False) -> Optional[str]:
+    """Return the name of the dedicated instrumentor claiming ``base_url``, or None.
+
+    With ``async_client=True`` only claims registered with ``covers_async`` count.
+    """
     if not base_url:
         return None
     url = str(base_url).lower()
-    for domain, name in _BASE_URL_CLAIMS.items():
-        if domain in url:
+    for domain, name in list(_BASE_URL_CLAIMS.items()):
+        if domain in url and (not async_client or domain in _ASYNC_BASE_URL_CLAIMS):
             return name
     return None
 

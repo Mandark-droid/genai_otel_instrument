@@ -37,6 +37,7 @@ from .liquid_audio_instrumentor import LiquidAudioInstrumentor
 from .litellm_latency_instrumentor import LiteLLMLatencyInstrumentor
 from .llamacpp_instrumentor import LlamaCppInstrumentor
 from .llamaindex_instrumentor import LlamaIndexInstrumentor
+from .meta_instrumentor import MetaInstrumentor
 from .mistralai_instrumentor import MistralAIInstrumentor
 from .native_agent_instrumentors import (
     MicrosoftAgentFrameworkInstrumentor,
@@ -64,6 +65,7 @@ __all__ = [
     "OpenAIInstrumentor",
     "OpenAIAgentsInstrumentor",
     "OpenRouterInstrumentor",
+    "MetaInstrumentor",
     "AnthropicInstrumentor",
     "AntigravityInstrumentor",
     "GoogleADKInstrumentor",

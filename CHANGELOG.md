@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Meta provider** (`gen_ai.system = "meta"`, extra `[meta]`): the Meta API (`api.meta.ai`, Muse models) through the `openai` client, sync and async, with chat completions, the Responses API, streaming, tool calls and reasoning tokens; and the Llama API (`api.llama.com`) through Meta's `llama-api-client` (sync, async, streaming; usage read from its `metrics` list) or the `openai` client on `/compat/v1`. Such clients were traced by the generic OpenAI instrumentor as `gen_ai.system = "openai"`. Response shapes verified against the live Meta API on 2026-12-06; the Llama API route is tested with mocks only.
+
+### Changed
+- `register_base_url_claim()` takes `covers_async`, and `find_base_url_claim()` takes `async_client`: an async client is skipped by the generic OpenAI instrumentor only when the claiming instrumentor traces async clients too, so OpenRouter and CometAPI async clients keep their spans.
+- `OpenAIInstrumentor` reads its provider label and span-name prefix from class attributes (`GEN_AI_SYSTEM`, `SPAN_PREFIX`), so an OpenAI-compatible vendor can subclass it. Nothing changes for OpenAI.
+
 ### Changed (CI)
 - `test.yml` is tiered: a 7-job fast tier on push/PR (`lint`, ubuntu 3.9/3.13 and windows 3.13 tests, two build-and-install legs, `security`); the full OS x Python matrix runs nightly and on dispatch; the Python 3.15 canary and Google ADK compat run weekly. Failures open or comment on a `nightly-failure` / `upstream` issue and the next green run closes it.
 - `pre-release-check.yml` covers all six Pythons (18 legs) and checks formatting instead of rewriting files.

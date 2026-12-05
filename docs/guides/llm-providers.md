@@ -1,6 +1,6 @@
 # LLM Providers
 
-TraceVerde auto-instruments 28 LLM providers. No code changes are needed - just install the provider SDK and TraceVerde handles the rest.
+TraceVerde auto-instruments 29 LLM providers. No code changes are needed - just install the provider SDK and TraceVerde handles the rest.
 
 The table below is the complete list, and `tests/test_docs_provider_coverage.py` asserts
 it stays in step with the `INSTRUMENTORS` registry, so a provider cannot be added in code
@@ -12,6 +12,7 @@ without appearing here.
 |----------|--------|---------------|---------|
 | OpenAI | GPT-4o, GPT-4 Turbo, GPT-5.2, o1/o3, embeddings, Responses API (50+) | `[openai]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/openai/example.py) |
 | OpenRouter | All models via OpenAI-compatible API | `[openrouter]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/openrouter/example.py) |
+| Meta | Muse models on the Meta API (`api.meta.ai`, through the `openai` client) and Llama models on the Llama API (`llama-api-client`, or `openai` on `api.llama.com/compat/v1`) | `[meta]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/meta/example.py) |
 | CometAPI | 500+ models via OpenAI- or Anthropic-compatible API | `[cometapi]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/comet_api.py) |
 | Databricks | Model Serving and Foundation Model APIs, native SDK queries, and MLflow deployment clients (including streaming) | `[databricks]` | [examples](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/databricks) |
 | Anthropic | Claude Sonnet 4.6, Claude 3.5/3 series (15+) | `[anthropic]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/anthropic/example.py) |
@@ -38,6 +39,42 @@ without appearing here.
 | Sentence Transformers | Local embedding models | `[huggingface]` | - |
 | Hyperbolic | Open-weight models over raw HTTP. Disabled by default - see below | - | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/hyperbolic_example.py) |
 | TypeSafe AI / Jev | SystemOne decisions (Jev, LiquidAI D1, self-hosted Hub models) as DECISION spans; see [Decision models](#decision-models) | `[typesafe]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/typesafe/example.py) |
+
+## Meta (Muse API and Llama API)
+
+```bash
+pip install "genai-otel-instrument[meta]"
+```
+
+Both of Meta's model APIs are traced as `gen_ai.system = "meta"`, with spans named
+`meta.chat.completion` and `meta.responses`:
+
+- **Meta API** (`https://api.meta.ai/v1`, the Muse models): call it with the `openai`
+  client, `OpenAI(base_url="https://api.meta.ai/v1", api_key=os.environ["META_API_KEY"])`.
+  Chat completions, the Responses API, streaming (pass
+  `stream_options={"include_usage": True}`; Meta sends usage on the last chunk), tool
+  calls, and the sync and async clients are traced. Muse models reason before they answer,
+  and the reasoning is billed as output: a 64-token cap can be spent entirely on reasoning,
+  leaving `content` null. `gen_ai.usage.reasoning.output_tokens` records it on non-streamed
+  calls. Meta accepts only `tool_choice: "auto"`.
+- **Llama API** (`https://api.llama.com`): Meta's own `llama-api-client`
+  (`LlamaAPIClient`, `AsyncLlamaAPIClient`), and the `openai` client on
+  `https://api.llama.com/compat/v1`. Token counts come from the response's `metrics`
+  list. This route is built from the package source (0.6.0) and tested with mocks; it has
+  not yet been run against the live Llama API.
+
+A client on either host is claimed from the generic OpenAI instrumentor, so a call gives
+one span, labelled `meta`, not a second `openai` one.
+
+Prices come from the pricing table by model name (`muse-ember-1.0`, `muse-spark-1.3`,
+`muse-wonder-1.0`, ...). Meta's API returns no cost, and the table's Muse rows are from
+models.dev. A model not in the table records tokens and no cost. Llama models on the Llama
+API are priced from the table's Llama rows, which are other hosts' rates.
+
+**Plain HTTP is not traced as a model call.** `urllib` is invisible to the SDK, and the
+optional HTTP instrumentation (`GENAI_ENABLE_HTTP_INSTRUMENTATION=true`, off by default)
+records only a generic `api.call.post` span for `httpx` (method, URL, status, duration: no
+model, tokens or cost) and never wraps `requests`. Call Meta through the `openai` client.
 
 ## xAI SDK
 

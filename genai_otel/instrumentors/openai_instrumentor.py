@@ -213,6 +213,13 @@ class OpenAIInstrumentor(BaseInstrumentor):
     )
 
     MEDIA_PROVIDER = "openai"
+    # What spans from this instrumentor say they are. A subclass for an
+    # OpenAI-compatible vendor (MetaInstrumentor) changes these and inherits the
+    # rest: usage, streaming, Responses API and content capture.
+    GEN_AI_SYSTEM = "openai"
+    SPAN_PREFIX = "openai"
+    WRAP_DECISIONS = True
+    WRAP_AUDIO = True
 
     def __init__(self):
         """Initialize the instrumentor."""
@@ -309,6 +316,10 @@ class OpenAIInstrumentor(BaseInstrumentor):
                 claimed,
             )
             return
+        self._wrap_client(client)
+
+    def _wrap_client(self, client):
+        """Wrap a sync client's methods (no claim check; see ``_instrument_client``)."""
         if (
             hasattr(client, "chat")
             and hasattr(client.chat, "completions")
@@ -316,7 +327,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         ):
             original_create = client.chat.completions.create
             instrumented_create_method = self.create_span_wrapper(
-                span_name="openai.chat.completion",
+                span_name=f"{self.SPAN_PREFIX}.chat.completion",
                 extract_attributes=self._extract_openai_attributes,
             )(original_create)
             client.chat.completions.create = _with_granite_decisions(
@@ -329,7 +340,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         if hasattr(client, "embeddings") and hasattr(client.embeddings, "create"):
             original_embeddings_create = client.embeddings.create
             client.embeddings.create = self.create_span_wrapper(
-                span_name="openai.embeddings",
+                span_name=f"{self.SPAN_PREFIX}.embeddings",
                 extract_attributes=self._extract_embedding_attributes,
             )(original_embeddings_create)
 
@@ -340,14 +351,16 @@ class OpenAIInstrumentor(BaseInstrumentor):
         if hasattr(client, "responses") and hasattr(client.responses, "create"):
             original_responses_create = client.responses.create
             client.responses.create = self.create_span_wrapper(
-                span_name="openai.responses",
+                span_name=f"{self.SPAN_PREFIX}.responses",
                 extract_attributes=self._extract_responses_attributes,
             )(original_responses_create)
 
         # The Decisions API (`POST /v1/decisions`): a DECISION span, not a chat one.
-        wrap_decisions_resource(self, client, "openai.decisions")
+        if self.WRAP_DECISIONS:
+            wrap_decisions_resource(self, client, "openai.decisions")
         # Speech: transcriptions, translations and text-to-speech.
-        wrap_audio_resources(self, client)
+        if self.WRAP_AUDIO:
+            wrap_audio_resources(self, client)
         self._install_response_header_hook(client, is_async=False)
 
     def _install_response_header_hook(self, client, is_async: bool) -> None:
@@ -398,6 +411,18 @@ class OpenAIInstrumentor(BaseInstrumentor):
         Args:
             client: The AsyncOpenAI client instance to instrument.
         """
+        claimed = find_base_url_claim(getattr(client, "base_url", None), async_client=True)
+        if claimed:
+            logger.debug(
+                "Skipping generic AsyncOpenAI instrumentation for client handled by "
+                "the '%s' instrumentor",
+                claimed,
+            )
+            return
+        self._wrap_async_client(client)
+
+    def _wrap_async_client(self, client):
+        """Wrap an async client's methods (no claim check; see ``_instrument_async_client``)."""
         if (
             hasattr(client, "chat")
             and hasattr(client.chat, "completions")
@@ -405,7 +430,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         ):
             original_create = client.chat.completions.create
             instrumented_create_method = self._create_async_span_wrapper(
-                span_name="openai.chat.completion",
+                span_name=f"{self.SPAN_PREFIX}.chat.completion",
                 extract_attributes=self._extract_openai_attributes,
             )(original_create)
             client.chat.completions.create = _with_granite_decisions(
@@ -415,19 +440,21 @@ class OpenAIInstrumentor(BaseInstrumentor):
         if hasattr(client, "embeddings") and hasattr(client.embeddings, "create"):
             original_embeddings_create = client.embeddings.create
             client.embeddings.create = self._create_async_span_wrapper(
-                span_name="openai.embeddings",
+                span_name=f"{self.SPAN_PREFIX}.embeddings",
                 extract_attributes=self._extract_embedding_attributes,
             )(original_embeddings_create)
 
         if hasattr(client, "responses") and hasattr(client.responses, "create"):
             original_responses_create = client.responses.create
             client.responses.create = self._create_async_span_wrapper(
-                span_name="openai.responses",
+                span_name=f"{self.SPAN_PREFIX}.responses",
                 extract_attributes=self._extract_responses_attributes,
             )(original_responses_create)
 
-        wrap_decisions_resource(self, client, "openai.decisions")
-        wrap_audio_resources(self, client)
+        if self.WRAP_DECISIONS:
+            wrap_decisions_resource(self, client, "openai.decisions")
+        if self.WRAP_AUDIO:
+            wrap_audio_resources(self, client)
         self._install_response_header_hook(client, is_async=True)
 
     async def _call_sampled_out(self, span, span_name, extract_attributes, func, args, kwargs):
@@ -635,7 +662,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         messages = kwargs.get("messages", [])
 
         # Core attributes
-        attrs["gen_ai.system"] = "openai"
+        attrs["gen_ai.system"] = self.GEN_AI_SYSTEM
         attrs["gen_ai.request.model"] = model
         attrs["gen_ai.operation.name"] = "chat"  # NEW: operation name
         attrs["gen_ai.request.message_count"] = len(messages)
@@ -696,7 +723,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         model = kwargs.get("model", "unknown")
 
         attrs: Dict[str, Any] = {
-            "gen_ai.system": "openai",
+            "gen_ai.system": self.GEN_AI_SYSTEM,
             "gen_ai.request.model": model,
             "gen_ai.operation.name": "embeddings",
             # "embedding", singular, is the value CostCalculator.calculate_cost
@@ -803,7 +830,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
         attrs: Dict[str, Any] = {}
         raw_input = kwargs.get("input")
 
-        attrs["gen_ai.system"] = "openai"
+        attrs["gen_ai.system"] = self.GEN_AI_SYSTEM
         attrs["gen_ai.request.model"] = kwargs.get("model", "unknown")
         attrs["gen_ai.operation.name"] = "chat"
         attrs["gen_ai.request.message_count"] = self._count_responses_input(raw_input)

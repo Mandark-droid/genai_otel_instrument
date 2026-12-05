@@ -80,6 +80,7 @@ PROVIDER_DISPLAY_NAMES = {
     "vllm": "vLLM",
     "openai": "OpenAI",
     "openrouter": "OpenRouter",
+    "meta": "Meta",
     "replicate": "Replicate",
     "sambanova": "SambaNova",
     "sarvamai": "Sarvam AI",

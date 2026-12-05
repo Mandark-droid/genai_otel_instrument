@@ -34,6 +34,7 @@ DEFAULT_INSTRUMENTORS = [
     "openai",
     "databricks",
     "openrouter",
+    "meta",
     "cometapi",
     "anthropic",
     "google.generativeai",
