@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-12
+
+Two OpenAI-compatible hosts get their own provider: Meta (Muse API and Llama API) and Baseten.
+
 ### Added
 - **Meta provider** (`gen_ai.system = "meta"`, extra `[meta]`): the Meta API (`api.meta.ai`, Muse models) through the `openai` client, sync and async, with chat completions, the Responses API, streaming, tool calls and reasoning tokens; and the Llama API (`api.llama.com`) through Meta's `llama-api-client` (sync, async, streaming; usage read from its `metrics` list) or the `openai` client on `/compat/v1`. Such clients were traced by the generic OpenAI instrumentor as `gen_ai.system = "openai"`. Response shapes verified against the live Meta API on 2026-12-06; the Llama API route is tested with mocks only.
 - **Baseten provider** (`gen_ai.system = "baseten"`, extra `[baseten]`): Baseten's Model APIs (`inference.baseten.co`) and dedicated deployments (`model-<id>.api.baseten.co`) through the `openai` client, sync and async, with chat completions, embeddings, streaming, tool calls and reasoning tokens. Such clients were traced by the generic OpenAI instrumentor as `gen_ai.system = "openai"`. A dedicated deployment is billed for run time, not tokens, so its spans carry token counts, no cost, and `gen_ai.usage.cost.pricing_source = "unpriced"`. Tested with mocks built from Baseten's documented response shapes; not yet run against the live service. Spec: `docs/specs/baseten-support.md`.

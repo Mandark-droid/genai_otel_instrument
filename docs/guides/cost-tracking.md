@@ -208,6 +208,22 @@ A name no key prices is reported as unpriced (`pricing_source`), or estimated fr
 count in the name. It is never billed at another model's price. Use
 `CostCalculator().resolve_model_key(model, call_type)` to see which key prices a name.
 
+### A host that charges its own price
+
+The same open model is sold by several hosts at different prices, and a bare model name cannot
+say which host served the call. A row keyed by the model name holds the model maker's rate.
+A host with its own instrumentor can also have rows named `<provider>/<model id>`, used only
+for calls that instrumentor traced:
+
+| Call | Row used | GLM-5.3-Flash, per 1M tokens |
+|---|---|---|
+| Baseten (`inference.baseten.co`) | `baseten/zai-org/GLM-5.3-Flash` | $0.15 in, $0.50 out |
+| Any other host | `glm-5.3-flash` | $0.075 in, $0.25 out |
+
+Baseten is the first host priced this way (19 models). A Baseten model with no `baseten/` row
+falls back to the shared lookup above. To override a host's price, name your custom-pricing row
+the same way (`baseten/<model id>`).
+
 ## Custom Model Pricing
 
 For models not in the pricing database:
