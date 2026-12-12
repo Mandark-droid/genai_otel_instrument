@@ -1589,6 +1589,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="10. Implementation notes and deviations (1.48.0)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101-the-node-port-traceversegenai-otel-instrument-node-010-alpha11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 The Node port (@traceverse/genai-otel-instrument-node 0.1.0-alpha.11)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2002,8 +2019,8 @@ only <code>.[dev]</code>; <code>a2ui-agent-sdk</code> is added to the <code>dev<
 </ul>
 <h2 id="10-implementation-notes-and-deviations-1480">10. Implementation notes and deviations (1.48.0)<a class="headerlink" href="#10-implementation-notes-and-deviations-1480" title="Permanent link">&para;</a></h2>
 <p>The Python part (sections 2, 3, 5, 6 and 7-Python; A2UI-D1 to D4 and D10) as built. Checked against
-<code>a2ui-agent-sdk</code> 0.11.0 and <code>a2ui-core</code> 0.6.0 as installed, and <code>a2a-sdk</code> 1.3.0. The Node part is not
-in this change.</p>
+<code>a2ui-agent-sdk</code> 0.11.0 and <code>a2ui-core</code> 0.6.0 as installed, and <code>a2a-sdk</code> 1.3.0. The Node port is
+section 10.1.</p>
 <p>Layout: <code>genai_otel/a2ui_semconv/</code> holds <code>attributes.py</code> (names, media types, constants),
 <code>extract.py</code> (the shared reader, an <code>A2uiObservation</code> over wire-format dicts; it imports neither <code>a2a</code>
 nor <code>a2ui</code>) and <code>instrumentor.py</code> (<code>A2UIInstrumentor</code>, the agent-SDK wrappers). The A2A path adds an
@@ -2071,6 +2088,45 @@ response, so a single-valued key seen as two values across the two sides is omit
 <p>Not verified: the real <code>a2ui.a2a.parts</code> module (see 1); <code>a2ui-agent-sdk</code> versions other than 0.11.0; the
 A2UI extension header on gRPC; Google ADK and MCP transports (the wrappers are transport-independent, and
 are tested only through the processors).</p>
+<h3 id="101-the-node-port-traceversegenai-otel-instrument-node-010-alpha11">10.1 The Node port (<code>@traceverse/genai-otel-instrument-node</code> 0.1.0-alpha.11)<a class="headerlink" href="#101-the-node-port-traceversegenai-otel-instrument-node-010-alpha11" title="Permanent link">&para;</a></h3>
+<p>Released on npm on 2026-11-12, together with the A2A client from 1.47.0. Built against <code>@a2a-js/sdk</code> 1.3.0,
+<code>@a2ui/agent</code> 0.1.0 and <code>@a2ui/web_core</code> 0.15. The attribute names, span names, content rule, multi-value
+rule, URL scrubbing and v0.8 handling are the Python ones above. They are generated from this repository's
+attribute modules at commit <code>7762b71</code> into <code>contract/a2a-a2ui.json</code>, and CI fails if that file is edited by
+hand. Where the Node port differs from the Python one:</p>
+<ol>
+<li><strong>The contract is a scoped addition, not a re-pin.</strong> The Node contract stays pinned at v1.46.0. Only the
+   A2A and A2UI names come from <code>7762b71</code>, because a full re-pin would also pull in unrelated changes from
+   1.46.x to 1.48.0. <code>a2a</code> and <code>a2ui</code> are added to the default instrumentor list. Apart from that, the list
+   is the pinned one.</li>
+<li><strong>There is no <code>a2ui.process</code> span.</strong> <code>@a2ui/agent</code> 0.1.0 has no renderer-to-agent message processor, so
+   nothing exists to wrap. Renderer-to-agent messages are still counted wherever they cross A2A or the API
+   (item 4).</li>
+<li><strong>A renderer adapter that Python lacks.</strong> The opt-in <code>a2ui_web_core</code> adapter wraps <code>@a2ui/web_core</code>'s
+   <code>MessageProcessor</code>, which is shared by <code>@a2ui/react</code>, <code>@a2ui/lit</code> and <code>@a2ui/angular</code>. It opens one
+   <code>a2ui.apply</code> span per batch. The span is <code>ERROR</code> when the processor throws or reports errors. Every
+   renderer error is an <code>a2ui.error</code> event, including errors the app never sends back to the agent
+   (<code>reportErrorsOnly</code>, <code>processMessagesWithErrors</code>). The adapter is off by default because it records
+   on the user's device.</li>
+<li><strong>A recording API for transports the library cannot see</strong> (AG-UI, a custom WebSocket, MCP Apps):
+   <code>recordA2uiReceived</code>, <code>recordA2uiSent</code> and <code>recordA2uiRendererError</code>. Each call adds to the current
+   span, or opens a short <code>INTERNAL</code> span (<code>a2ui.receive</code>, <code>a2ui.send {type}</code>, <code>a2ui.renderer_error</code>) when
+   no span is recording. The calls never throw and never set a status. This API is how React Native
+   renderers that don't use <code>@a2ui/web_core</code> are covered.</li>
+<li><strong>Browsers and React Native take modules by hand.</strong> Those environments have no module lookup by name,
+   so the module is passed to <code>instrumentA2aClient</code>, <code>instrumentA2uiAgent</code> or <code>instrumentA2uiWebCore</code>. In
+   those entries a call's span is not made active while the SDK runs, because all calls share one scope
+   stack. As a result, the app's own <code>fetch</code> spans are not its children, but <code>traceparent</code> is still sent.
+   <code>@a2ui/agent</code> and <code>@a2ui/web_core</code> are ES modules only. A CommonJS app that reaches them only through a
+   dynamic <code>import()</code> has to pass them in by hand as well.</li>
+<li><strong>Trace context goes into the call's <code>serviceParameters</code></strong> (copied, never edited) rather than through
+   an SDK interceptor. The wrapper's span is already open before the SDK builds the request, so the
+   result is the same, and it does not depend on the app's <code>clientConfig.interceptors</code>.</li>
+<li><strong>The A2A server side is not built.</strong> Only the client is (Python has both).</li>
+</ol>
+<p>The following were not verified in the Node port: A2A over <code>@a2a-js/sdk</code>'s v0.3 compatibility layer, and
+<code>@a2ui/agent</code> or <code>@a2ui/web_core</code> versions other than the ones above. Flutter, SwiftUI and Jetpack Compose
+renderers are not covered, because there is no Dart, Swift or Kotlin port.</p>
 
 
 

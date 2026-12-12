@@ -874,6 +874,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How a Model Name Finds Its Price">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-host-that-charges-its-own-price" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A host that charges its own price
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1667,6 +1684,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="How a Model Name Finds Its Price">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-host-that-charges-its-own-price" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A host that charges its own price
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1863,7 +1897,7 @@ identical to a genuinely free call:</p>
 <p>If <code>unpriced</code> is large, the model is missing from <code>genai_otel/llm_pricing.json</code> —
 add it via <code>custom_pricing_json</code> or open an issue.</p>
 <h2 id="supported-providers">Supported Providers<a class="headerlink" href="#supported-providers" title="Permanent link">&para;</a></h2>
-<p>The pricing file carries <strong>1600+ chat models</strong>, covering roughly 83% of the
+<p>The pricing file carries <strong>1700+ chat models</strong>, covering roughly 83% of the
 priced catalogue on models.dev. Coverage is deliberately limited to first-party
 providers and the major clouds that resell under their own SKUs — gateway and
 router listings are excluded, because they re-price the same underlying model
@@ -1889,7 +1923,7 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 </tr>
 <tr>
 <td>Google AI</td>
-<td>Gemini 4 Argon, Nano Banana 2.1, Gemini 3.8 Flash / Flash TTS / Live, Gemini 3.5 Transcribe, Gemini 3.7 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash / Flash Lite, Gemini 3.1/2.5 Pro/Flash, Gemini Decision 1 (decisions), PaLM 2 (35+)</td>
+<td>Gemini 4 Neon/Hydrogen/Carbon, Gemini 4 Argon, Nano Banana 2.1, Gemini 3.8 Flash / Flash TTS / Live, Gemini 3.5 Transcribe, Gemini 3.7 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash / Flash Lite, Gemini 3.1/2.5 Pro/Flash, Gemini Decision 1 (decisions), PaLM 2 (35+)</td>
 <td>Per token</td>
 </tr>
 <tr>
@@ -1919,12 +1953,12 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 </tr>
 <tr>
 <td>Alibaba / Qwen</td>
-<td>Qwen3.8-Max Prime, Qwen3.8-Max, Qwen-Image 2.1 Pro, Qwen3.8 Omni Flash, Qwen3.8 Flash, Qwen3.8 27B, Qwen3.7 Flash/Max, Qwen3.6 series (40+)</td>
+<td>Qwen4 Max, Qwen3.8-Max Prime, Qwen3.8-Max, Qwen-Image 2.1 Pro, Qwen3.8 Omni Flash, Qwen3.8 Flash, Qwen3.8 27B, Qwen3.7 Flash/Max, Qwen3.6 series (40+)</td>
 <td>Per token</td>
 </tr>
 <tr>
 <td>Thinking Machines</td>
-<td>Inkling, Inkling Small</td>
+<td>Inkling 2 Small/Mini, Inkling, Inkling Small</td>
 <td>Per token</td>
 </tr>
 <tr>
@@ -1934,7 +1968,7 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 </tr>
 <tr>
 <td>Zhipu / Z.AI</td>
-<td>GLM-5.3 Prime, GLM-5.3, GLM-5.3-FlashX, GLM-5.3-Flash, GLM-5.2, GLM-5.1, GLM-5 series</td>
+<td>GLM-5.4, GLM-5.3 Prime, GLM-5.3, GLM-5.3-FlashX / FlashX-Legal, GLM-5.3-Flash, GLM-5.2, GLM-5.1, GLM-5 series</td>
 <td>Per token + cache pricing</td>
 </tr>
 <tr>
@@ -2100,6 +2134,35 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 <p>A name no key prices is reported as unpriced (<code>pricing_source</code>), or estimated from a parameter
 count in the name. It is never billed at another model's price. Use
 <code>CostCalculator().resolve_model_key(model, call_type)</code> to see which key prices a name.</p>
+<h3 id="a-host-that-charges-its-own-price">A host that charges its own price<a class="headerlink" href="#a-host-that-charges-its-own-price" title="Permanent link">&para;</a></h3>
+<p>The same open model is sold by several hosts at different prices, and a bare model name cannot
+say which host served the call. A row keyed by the model name holds the model maker's rate.
+A host with its own instrumentor can also have rows named <code>&lt;provider&gt;/&lt;model id&gt;</code>, used only
+for calls that instrumentor traced:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Row used</th>
+<th>GLM-5.3-Flash, per 1M tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseten (<code>inference.baseten.co</code>)</td>
+<td><code>baseten/zai-org/GLM-5.3-Flash</code></td>
+<td>$0.15 in, $0.50 out</td>
+</tr>
+<tr>
+<td>Any other host</td>
+<td><code>glm-5.3-flash</code></td>
+<td>$0.075 in, $0.25 out</td>
+</tr>
+</tbody>
+</table>
+<p>Baseten is the first host priced this way (19 models). A Baseten model with no <code>baseten/</code> row
+falls back to the shared lookup above. To override a host's price, name your custom-pricing row
+the same way (<code>baseten/&lt;model id&gt;</code>).</p>
 <h2 id="custom-model-pricing">Custom Model Pricing<a class="headerlink" href="#custom-model-pricing" title="Permanent link">&para;</a></h2>
 <p>For models not in the pricing database:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Chat models</span>

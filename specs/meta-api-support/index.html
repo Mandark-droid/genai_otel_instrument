@@ -1,0 +1,2020 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The most comprehensive OpenTelemetry auto-instrumentation library for LLM/GenAI applications">
+      
+      
+      
+        <link rel="canonical" href="https://mandark-droid.github.io/genai_otel_instrument/specs/meta-api-support/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Meta model API support (spec) - TraceVerde Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="light-green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#meta-model-api-support-spec" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TraceVerde Documentation" class="md-header__button md-logo" aria-label="TraceVerde Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TraceVerde Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Meta model API support (spec)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="light-green"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="green" data-md-color-accent="light-green"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Mandark-droid/genai_otel_instrument" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mandark-droid/genai_otel_instrument
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TraceVerde Documentation" class="md-nav__button md-logo" aria-label="TraceVerde Documentation" data-md-component="logo">
+      
+  <img src="../../assets/logo.jpg" alt="logo">
+
+    </a>
+    TraceVerde Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Mandark-droid/genai_otel_instrument" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Mandark-droid/genai_otel_instrument
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/coding-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instrument with a Coding Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/demo-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo App
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/llm-providers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Providers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/retrieval-quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retrieval Quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/speech/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Speech telemetry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/real-world-examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Real-world examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/multi-agent-frameworks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent Frameworks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/mcp-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/cost-tracking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost Tracking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/gpu-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU Metrics & CO2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation & Safety
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/multimodal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multimodal Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/seaweedfs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SeaweedFS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sarvam-ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sarvam AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/arize-ax/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Arize AX
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/performance-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance Tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/python-compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/server-metrics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server Metrics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/semantic-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Semantic Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Specs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../seaweedfs-instrumentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SeaweedFS instrumentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/agent-contributions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Human and LLM agent contributions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-problem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Problem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-what-we-know-and-what-we-do-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. What we know, and what we do not
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-routes-to-cover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Routes to cover
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Routes to cover">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-openai-client-with-base_urlhttpsapimetaaiv1-primary-in-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 openai client with base_url=https://api.meta.ai/v1 (primary, in scope)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-raw-http-urllib-requests-httpx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Raw HTTP: urllib, requests, httpx
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-llama-api-client-and-the-llama-api-unverified-by-us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 llama-api-client and the Llama API (UNVERIFIED by us)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-v1responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 /v1/responses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-provider-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Provider attribution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-token-usage-and-cost" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Token usage and cost
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Token usage and cost">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-pricing-rows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Pricing rows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-streaming-and-tool-calls-unverified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Streaming and tool calls (UNVERIFIED)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-live-verification-needs-the-founders-explicit-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Live verification (needs the founder's explicit go)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-docs-readme-changelog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Docs, README, changelog
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-out-of-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Out of scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-open-questions-for-the-founder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Open questions for the founder
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="11. Open questions for the founder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#founders-answers-2026-12-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Founder's answers (2026-12-06)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-live-verification-2026-12-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Live verification (2026-12-06)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="meta-model-api-support-spec">Meta model API support (spec)<a class="headerlink" href="#meta-model-api-support-spec" title="Permanent link">&para;</a></h1>
+<p>Status: <strong>APPROVED by the founder on 2026-12-06 and implemented</strong> (<code>genai_otel/instrumentors/meta_instrumentor.py</code>).
+The founder's answers are in section 11 and the live verification in section 12. Where the answers changed
+the recommendations above (scope, the Llama API), section 11 wins.
+Author date: 2026-12-05. Target: next minor release after 1.48.1.</p>
+<h2 id="1-problem">1. Problem<a class="headerlink" href="#1-problem" title="Permanent link">&para;</a></h2>
+<p>The SDK has no Meta instrumentor. Nothing in <code>genai_otel/</code> references <code>llama_api_client</code>, <code>api.llama.com</code> or
+<code>api.meta.ai</code>. The founder's team calls Meta's OpenAI-compatible endpoint today, so those calls are either not traced
+or traced wrongly, as follows.</p>
+<ul>
+<li><strong>Through the <code>openai</code> package</strong> with <code>base_url=https://api.meta.ai/v1</code>: the generic OpenAI instrumentor wraps the
+  client (nothing claims the host, see <code>find_base_url_claim</code> in <code>instrumentors/base.py</code>) and stamps
+  <code>gen_ai.system = "openai"</code> (hard-coded in <code>openai_instrumentor.py</code>). Spend and traffic are attributed to OpenAI,
+  which is a misattribution, not just a gap.</li>
+<li><strong>Through plain urllib</strong> (what the team's reference caller does): no span at all, see 3.2.</li>
+<li>Pricing: <code>llm_pricing.json</code> already has <code>muse-spark-1-1</code>, <code>muse-spark-1-2</code>, <code>muse-spark-1-2-contributor</code> and dotted
+  twins (source note: "models.dev / meta"). It has <strong>no</strong> <code>muse-ember-1.0</code> and <strong>no</strong> <code>muse-spark-1.3</code>. Both are
+  unpriced today, correctly, because the lookup never prices a new version at an older one's rate.</li>
+</ul>
+<h2 id="2-what-we-know-and-what-we-do-not">2. What we know, and what we do not<a class="headerlink" href="#2-what-we-know-and-what-we-do-not" title="Permanent link">&para;</a></h2>
+<p>Verified by the founder's team (reported, not re-run by this spec):</p>
+<ul>
+<li>Endpoint <code>https://api.meta.ai/v1</code>, OpenAI-compatible, <code>POST /chat/completions</code>. <code>/v1/models</code> and <code>/v1/responses</code> exist.</li>
+<li>Called with urllib, model <code>muse-ember-1.0</code> at temperature 0 (labeler/judge use). Responses carry an OpenAI-style
+  <code>usage</code> block (<code>prompt_tokens</code>, <code>completion_tokens</code>). No thinking text appears.</li>
+<li>Key env var <code>META_API_KEY</code>. Reference caller: public repo <code>Mandark-droid/inkling-sre</code>, branch <code>inkling-sre</code>,
+  <code>inkling_sre/gen_teacher.py</code>, <code>make_client</code>.</li>
+</ul>
+<p><strong>Not verified by us (every item below is marked UNVERIFIED where it appears):</strong> streaming, tool calls, the exact
+<code>/v1/responses</code> wire shape, <code>usage</code> details (cached tokens, reasoning tokens), Meta's public price for Muse Ember,
+Muse Spark 1.3 existence and price, and everything about the separate Llama API (<code>api.llama.com</code>,
+<code>llama-api-client</code>, <code>/compat/v1</code>).</p>
+<h2 id="3-routes-to-cover">3. Routes to cover<a class="headerlink" href="#3-routes-to-cover" title="Permanent link">&para;</a></h2>
+<h3 id="31-openai-client-with-base_urlhttpsapimetaaiv1-primary-in-scope">3.1 <code>openai</code> client with <code>base_url=https://api.meta.ai/v1</code> (primary, in scope)<a class="headerlink" href="#31-openai-client-with-base_urlhttpsapimetaaiv1-primary-in-scope" title="Permanent link">&para;</a></h3>
+<p>How siblings do it (read from the code):</p>
+<ul>
+<li>OpenRouter and CometAPI are <em>dedicated instrumentors that detect by <code>base_url</code></em>: they wrap
+  <code>openai.OpenAI.__init__</code> with <code>wrapt</code>, check <code>_CLAIM_DOMAIN in str(client.base_url).lower()</code>, wrap
+  <code>chat.completions.create</code> / <code>embeddings.create</code> on that instance, and call
+  <code>register_base_url_claim(domain, name)</code> so the generic OpenAI instrumentor skips the client (otherwise a duplicate
+  span and double-counted tokens). They emit <code>gen_ai.system = "openrouter"</code> / <code>"cometapi"</code>, and have an idempotency
+  flag on the <code>openai</code> module.</li>
+<li>Together, SambaNova, Groq, xAI and Hyperbolic are <em>own-package</em> instrumentors (<code>together</code>, <code>sambanova</code>, <code>groq</code>,
+  <code>xai_sdk</code>; Hyperbolic wraps <code>requests.post</code>, which is why it is off by default). They emit <code>together</code>, <code>sambanova</code>,
+  <code>groq</code>, <code>xai</code>.</li>
+<li><code>decision.py</code> has a separate host table, <code>_PROVIDER_HOSTS</code>, for Decision spans only (no Meta row today).</li>
+</ul>
+<p><strong>Recommendation:</strong> a new <code>MetaInstrumentor</code> (<code>genai_otel/instrumentors/meta_instrumentor.py</code>) modelled on
+<code>OpenRouterInstrumentor</code>: detect by host, claim <code>api.meta.ai</code> with <code>register_base_url_claim("api.meta.ai", "meta")</code>,
+wrap <code>chat.completions.create</code> (and <code>responses.create</code> if it exists on the installed <code>openai</code>, see 3.4). Match on the
+<strong>parsed hostname</strong>, not a substring of the whole URL, so <code>https://evil.example/api.meta.ai</code> does not match. Register in
+<code>auto_instrument.py</code> (<code>"meta": MetaInstrumentor</code>), <code>instrumentors/__init__.py</code>, and the default-enabled list in
+<code>config.py</code>. Optional extra <code>meta = ["openai&gt;=1.0.0"]</code> in <code>pyproject.toml</code>, like <code>openrouter</code>.</p>
+<p>Embeddings: do not wrap until we know Meta serves <code>/embeddings</code> (UNVERIFIED). Decisions: not applicable.</p>
+<h3 id="32-raw-http-urllib-requests-httpx">3.2 Raw HTTP: urllib, <code>requests</code>, httpx<a class="headerlink" href="#32-raw-http-urllib-requests-httpx" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>urllib: the SDK cannot see it.</strong> Nothing in the SDK wraps <code>urllib.request</code>. The team's own reference caller is in
+  this class. Options: (a) document it and tell such callers to use the <code>openai</code> client, (b) wrap
+  <code>urllib.request.urlopen</code> matching host <code>api.meta.ai</code> and path <code>/v1/chat/completions</code>. <strong>Recommend (a) for v1.</strong>
+  Wrapping <code>urlopen</code> globally is invasive (every stdlib HTTP call, including the OTLP exporter on some configurations)
+  and is the same hazard that put Hyperbolic's <code>requests.post</code> wrap on the default-off list.</li>
+<li><strong><code>requests</code> / httpx:</strong> <code>decision_http.py</code> already hooks <code>requests</code> <code>Session.send</code> and httpx <code>send</code> for decision
+  paths. The same hook point could match <code>api.meta.ai/v1/chat/completions</code>. <strong>Recommend deferring</strong>: ship 3.1 first,
+  then decide from founder usage (open question Q3). If built, it must be matched on host plus path, must be a no-op
+  for every other URL, and must not double-span a request already made through an instrumented <code>openai</code> client (the
+  <code>openai</code> client uses httpx underneath, so an httpx hook would double-count unless it checks for an active Meta
+  span).</li>
+<li>A <strong>manual escape hatch</strong> exists today for callers the SDK cannot see (<code>genai_otel.decision_span</code> for decisions);
+  check whether a chat equivalent exists before promising one, and document the answer.</li>
+</ul>
+<h3 id="33-llama-api-client-and-the-llama-api-unverified-by-us">3.3 <code>llama-api-client</code> and the Llama API (UNVERIFIED by us)<a class="headerlink" href="#33-llama-api-client-and-the-llama-api-unverified-by-us" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Separate product: host <code>api.llama.com</code>, package <code>llama-api-client</code>, plus an OpenAI-compatible <code>/compat/v1</code>.</li>
+<li><code>/compat/v1</code> through the <code>openai</code> client is the same mechanism as 3.1: claim host <code>api.llama.com</code> in the same
+  <code>MetaInstrumentor</code> (one extra host entry). Cheap, low risk, but we have never called it, so the tests use mocked
+  clients only and the docs say "not exercised against the live service".</li>
+<li>Native <code>llama-api-client</code> (<code>LlamaAPIClient().chat.completions.create(...)</code>): its response shape (usage field names,
+  streaming events) is <strong>unknown to us</strong>. Do not write an instrumentor from memory. Before any code, install the
+  package in a scratch venv, read its source for the response/usage types, and add a short appendix to this spec.
+  Recommend <strong>separate follow-up, not in the first release.</strong></li>
+<li>Models on <code>api.llama.com</code> are Llama family (e.g. Llama 4 Scout/Maverick). Existing pricing rows for them come from
+  other providers; <strong>do not reuse them for Meta-direct calls</strong> (Meta's own price is unknown to us). Meta-direct Llama
+  calls stay unpriced until a price is confirmed.</li>
+</ul>
+<h3 id="34-v1responses">3.4 <code>/v1/responses</code><a class="headerlink" href="#34-v1responses" title="Permanent link">&para;</a></h3>
+<p>The <code>openai</code> SDK's <code>client.responses.create</code> posts to <code>/responses</code> under the base URL, so it reaches
+<code>api.meta.ai/v1/responses</code>. Whether Meta's implementation accepts the OpenAI request fields and returns <code>usage</code> with
+<code>input_tokens</code> / <code>output_tokens</code> (Responses naming, not <code>prompt_tokens</code>) is UNVERIFIED. Check how
+<code>openai_instrumentor.py</code> handles <code>responses.create</code> today and reuse that extractor. If the generic path already handles
+it, the Meta instrumentor delegates to it with the provider overridden; if not, <strong>leave <code>/responses</code> out of v1</strong> and list
+it as follow-up. Never read <code>prompt_tokens</code> on a Responses object or the reverse: a wrong field name yields zero tokens,
+which must be recorded as absent, not 0.</p>
+<h2 id="4-provider-attribution">4. Provider attribution<a class="headerlink" href="#4-provider-attribution" title="Permanent link">&para;</a></h2>
+<p>Match the siblings: <code>gen_ai.system</code> is a short lowercase vendor id (<code>openrouter</code>, <code>cometapi</code>, <code>together</code>, <code>groq</code>, <code>xai</code>,
+<code>sambanova</code>). Recommended values:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_ai.system</code></td>
+<td><code>"meta"</code></td>
+<td>Short id, same style as siblings.</td>
+</tr>
+<tr>
+<td><code>gen_ai.operation.name</code></td>
+<td><code>"chat"</code></td>
+<td>Same as OpenRouter.</td>
+</tr>
+<tr>
+<td><code>gen_ai.request.model</code> / <code>gen_ai.response.model</code></td>
+<td>as sent / as returned</td>
+<td><code>muse-ember-1.0</code> kept verbatim.</td>
+</tr>
+<tr>
+<td>span name</td>
+<td><code>meta.chat.completion</code></td>
+<td>Pattern <code>&lt;provider&gt;.chat.completion</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Check whether siblings also set <code>gen_ai.provider.name</code> (the newer semconv name) and match exactly what they emit; do not
+add an attribute only Meta has. Also add <code>api.meta.ai</code> -&gt; <code>meta</code> (and <code>api.llama.com</code> -&gt; <code>meta</code>) to <code>_PROVIDER_HOSTS</code> in
+<code>decision.py</code> only if Meta turns out to serve decisions (UNVERIFIED; otherwise leave it alone).</p>
+<p>The <code>Llama API</code> host reports as the same <code>meta</code> system (one vendor), with the host available from <code>server.address</code> if
+the siblings set it.</p>
+<h2 id="5-token-usage-and-cost">5. Token usage and cost<a class="headerlink" href="#5-token-usage-and-cost" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Usage: <code>prompt_tokens</code>, <code>completion_tokens</code>, <code>total_tokens</code> from the OpenAI-style <code>usage</code> block, via the same
+  extractor shape as <code>OpenRouterInstrumentor._extract_usage</code>. A response with no <code>usage</code> produces <strong>no</strong> token
+  attributes and no cost, never zeros.</li>
+<li>Cached and reasoning tokens: only record if <code>usage.prompt_tokens_details.cached_tokens</code> or
+  <code>completion_tokens_details.reasoning_tokens</code> is actually present (UNVERIFIED that Meta sends them). Muse Spark rows
+  carry a <code>cacheReadPrice</code>, so cached tokens matter for cost when present.</li>
+<li>Cost: through the shared <code>CostCalculator</code> by model name, as siblings do. Nothing Meta-specific in the calculator.</li>
+</ul>
+<h3 id="51-pricing-rows">5.1 Pricing rows<a class="headerlink" href="#51-pricing-rows" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Row today</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>muse-spark-1-1</code>, <code>muse-spark-1-2</code>, <code>muse-spark-1-2-contributor</code> (+ dotted)</td>
+<td>present: $1.25 / $4.25 per 1M, cache read $0.15 (contributor $0.1 / $0.2)</td>
+<td>Keep. Source is "models.dev / meta", a secondary source: re-check against Meta's own price page during verification and record <code>prices_checked</code>.</td>
+</tr>
+<tr>
+<td><code>muse-ember-1.0</code></td>
+<td><strong>absent</strong></td>
+<td><strong>Add only when Meta's public price is confirmed from Meta's own page.</strong> Its price is <strong>unknown to this spec</strong>; no number is proposed. Until then it stays unpriced (cost attributes absent, never 0).</td>
+</tr>
+<tr>
+<td><code>muse-spark-1.3</code></td>
+<td><strong>absent</strong></td>
+<td>Same rule. Unconfirmed that it exists beyond the founder's note.</td>
+</tr>
+<tr>
+<td>Llama models on Meta-direct</td>
+<td>other providers' rows exist</td>
+<td>Do not reuse (3.3).</td>
+</tr>
+</tbody>
+</table>
+<p>Key format: add both <code>muse-ember-1-0</code> and <code>muse-ember-1.0</code> if priced (the file stores dashed and dotted twins; the
+resolver matches on token boundaries). A test must prove an unpriced Meta model yields no <code>gen_ai.usage.cost.*</code>
+attribute and that <code>muse-ember-1.0</code> does not resolve to <code>muse-spark-*</code>.</p>
+<h2 id="6-streaming-and-tool-calls-unverified">6. Streaming and tool calls (UNVERIFIED)<a class="headerlink" href="#6-streaming-and-tool-calls-unverified" title="Permanent link">&para;</a></h2>
+<p>Neither has been tried against Meta. Behaviour for v1:</p>
+<ul>
+<li>Streaming: reuse the OpenAI-shaped stream wrapper the siblings use (check <code>_stream_context.py</code> and the OpenRouter
+  stream handling). Usage arrives only if Meta honours <code>stream_options.include_usage</code> (UNVERIFIED); if it does not, the
+  span ends with no token attributes (absent, not 0). The unit tests cover this with a mocked stream; the live check in
+  section 8 covers the real one.</li>
+<li>Tool calls: record tool-call names/arguments on the same attributes the siblings use, with content capture rules
+  unchanged (arguments are content and dropped when capture is off, per <code>CONTENT_ATTRIBUTES</code>).</li>
+<li>Both are described in the docs as "wrapped on the OpenAI-compatible contract; not verified against Meta's service"
+  until section 8 passes.</li>
+</ul>
+<h2 id="7-tests">7. Tests<a class="headerlink" href="#7-tests" title="Permanent link">&para;</a></h2>
+<p>New file <code>tests/instrumentors/test_meta_instrumentor.py</code>, mirroring <code>test_openrouter_instrumentor.py</code>. CI installs only
+<code>.[dev]</code>, so any test needing an optional package uses <code>pytest.importorskip("openai")</code> (and
+<code>importorskip("llama_api_client")</code> for any later Llama test). Mock the network; no live call in CI.</p>
+<ol>
+<li>Detection: <code>base_url=https://api.meta.ai/v1</code> is detected; <code>api.openai.com</code>, <code>openrouter.ai</code> and
+   <code>https://evil.example/api.meta.ai</code> are not.</li>
+<li>Claim: generic OpenAI instrumentor skips a Meta client, exactly one span per call (no duplicate, no double token
+   count).</li>
+<li>Attributes: <code>gen_ai.system == "meta"</code>, model, operation, span name, temperature, max tokens.</li>
+<li>Usage: normal block, missing block (no tokens, no cost), partial block.</li>
+<li>Cost: priced <code>muse-spark-1-2</code> yields a cost; <code>muse-ember-1.0</code> unpriced yields none; no fuzzy match to Spark.</li>
+<li>Content capture off drops message content and tool arguments.</li>
+<li>Idempotency: calling <code>instrument()</code> twice does not stack wrappers.</li>
+<li>Streaming and tool calls with mocked responses (marked as contract tests, not proof of Meta behaviour).</li>
+<li>Error path: an exception from the call records the error, sets span status, and re-raises.</li>
+<li><code>llm_pricing.json</code> stays valid JSON and passes the existing pricing tests
+    (<code>test_pricing_new_models.py</code>, <code>test_pricing_substring_boundaries.py</code>).</li>
+<li>If 3.2 option (b) or the httpx hook is later built: host+path match, no match elsewhere, no double span.</li>
+</ol>
+<h2 id="8-live-verification-needs-the-founders-explicit-go">8. Live verification (needs the founder's explicit go)<a class="headerlink" href="#8-live-verification-needs-the-founders-explicit-go" title="Permanent link">&para;</a></h2>
+<p>Not run by this spec and not run without a typed go: the credits are the founder's and every spend needs a go.</p>
+<p>Proposed scope, kept small: about 6 calls to <code>muse-ember-1.0</code> with <code>max_tokens</code> at most 64, one non-streaming chat, one
+streaming chat with <code>include_usage</code>, one forced tool call, one <code>/v1/responses</code> call, and one <code>/v1/models</code> GET (free if
+it is). Cost expected to be a fraction of a cent to a few cents at Meta's rates (unknown, so the founder sets a cap, e.g.
+USD 1). Uses <code>META_API_KEY</code> from the environment, never read from or printed out of any <code>.env</code> file. Output: a
+short table appended to this spec, recording for each call the span attributes and what Meta's <code>usage</code> really
+contained, which settles every UNVERIFIED mark above and gives the price-confirmation step something to check against.</p>
+<h2 id="9-docs-readme-changelog">9. Docs, README, changelog<a class="headerlink" href="#9-docs-readme-changelog" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>CHANGELOG.md</code>: entry under <code>## [Unreleased]</code> (Added: Meta instrumentor, provider <code>meta</code>; pricing if confirmed).</li>
+<li><code>README.md</code>: add Meta to the provider list (line ~150) and a short Meta paragraph noting the urllib limit.</li>
+<li><code>docs/</code> provider reference and <code>mkdocs.yml</code> nav if providers are listed there; <code>CLAUDE.md</code> step list for adding a
+  provider already says add pricing to <code>llm_pricing.json</code>.</li>
+<li><code>pyproject.toml</code>: <code>meta</code> extra; <code>sample.env</code>: <code>META_API_KEY</code> placeholder (no value).</li>
+<li><code>examples/</code>: a <code>meta_example.py</code> using <code>openai.OpenAI(base_url="https://api.meta.ai/v1", api_key=os.environ["META_API_KEY"])</code>.</li>
+<li>Version bump follows the repo's normal release process (not part of this spec).</li>
+</ul>
+<h2 id="10-out-of-scope">10. Out of scope<a class="headerlink" href="#10-out-of-scope" title="Permanent link">&para;</a></h2>
+<p>Urllib wrapping (recommended against), native <code>llama-api-client</code> instrumentation (needs its own read of the package),
+Meta-hosted embeddings, decision models, any change to the generic OpenAI instrumentor beyond what the claim already
+does, GPU/self-hosted Llama (already covered by vLLM/Ollama/llama.cpp instrumentors).</p>
+<h2 id="11-open-questions-for-the-founder">11. Open questions for the founder<a class="headerlink" href="#11-open-questions-for-the-founder" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Scope of v1:</strong> OpenAI-client route only (recommended), or also the native <code>llama-api-client</code> and <code>api.llama.com</code>?</li>
+<li><strong>urllib callers:</strong> accept "switch to the <code>openai</code> client" (recommended), or do you want an <code>urlopen</code> hook despite the
+   risk?</li>
+<li><strong>requests/httpx hook for <code>api.meta.ai</code>:</strong> needed, or do your callers use the <code>openai</code> client or urllib only?</li>
+<li><strong>Provider value:</strong> <code>meta</code> for both Muse and Llama-direct, or separate <code>meta</code> and <code>llama</code>?</li>
+<li><strong>Prices:</strong> can you point us at Meta's own price page for Muse Ember and Spark 1.3? Without it they stay unpriced.
+   Also OK to treat the existing Spark rows (models.dev source) as good until re-checked?</li>
+<li><strong>Live verification:</strong> go for the section 8 spend, and what cap (suggest USD 1)?</li>
+<li><strong>Release:</strong> ship as its own minor, or fold into the next planned release?</li>
+</ol>
+<h3 id="founders-answers-2026-12-06">Founder's answers (2026-12-06)<a class="headerlink" href="#founders-answers-2026-12-06" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Scope:</strong> the whole point is to support Meta as a provider, so the native <code>llama-api-client</code> and
+   <code>api.llama.com</code> are in v1 too. Done: <code>LlamaAPIClient</code> / <code>AsyncLlamaAPIClient</code> (chat, streaming) and the
+   <code>openai</code> client on <code>api.llama.com/compat/v1</code>.</li>
+<li><strong>urllib:</strong> callers use the <code>openai</code> client. No <code>urlopen</code> hook.</li>
+<li><strong>"Our default HTTP instrumenter can capture that, right?"</strong> Only partly, and not as a model call. It is off by
+   default (<code>GENAI_ENABLE_HTTP_INSTRUMENTATION=false</code>); when on, it never wraps <code>requests</code> (it broke the OTLP
+   exporter) and records a generic <code>api.call.post</code> span for <code>httpx</code> with method, URL, status and duration, but no
+   model, tokens or cost. <code>urllib</code> is not covered at all. A host-and-path matcher like <code>decision_http.py</code> would give
+   raw <code>requests</code>/<code>httpx</code> calls a real <code>meta</code> span; not built, offered as a follow-up.</li>
+<li><strong>Provider value:</strong> <code>meta</code> for both APIs.</li>
+<li><strong>Prices:</strong> use the API if it has them. It does not: <code>/v1/models</code> and <code>/v1/models/{id}</code> return only
+   <code>id</code>/<code>object</code>/<code>owned_by</code>, and <code>usage</code> carries no cost. The pricing table already holds the Muse rows (models.dev:
+   Ember $0.10/$0.50, Spark 1.3 $1.25/$4.25, Wonder $4/$20 per 1M), matching the third-party figures the halo session
+   used. Meta's own model card is the authoritative check; the founder offered to supply it.</li>
+<li><strong>Live verification:</strong> approved, plus a Spark 1.3 call. Done (section 12).</li>
+<li><strong>Release:</strong> commit and push, fold into the next release.</li>
+</ol>
+<h2 id="12-live-verification-2026-12-06">12. Live verification (2026-12-06)<a class="headerlink" href="#12-live-verification-2026-12-06" title="Permanent link">&para;</a></h2>
+<p>Thirteen calls against <code>https://api.meta.ai/v1</code> with the founder's key, total spend well under one cent. Every
+OpenAI-shaped response matched the OpenAI schema the generic extractor already reads.</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /v1/models</code></td>
+<td>10 models: <code>muse-ember-1.0</code>, <code>muse-wonder-1.0</code>, <code>muse-spark-1.1</code>, <code>-1.2</code>, <code>-1.2-contributor</code>, <code>-1.3</code>, <code>-1.3-contributor</code>, <code>sam-3.1</code>, <code>muse-image-1.0</code>, <code>muse-voice-transcribe-1.0</code>. No prices.</td>
+</tr>
+<tr>
+<td>Ember chat, <code>max_tokens</code> 64</td>
+<td><code>finish_reason: length</code>, <code>content: null</code>: 62 of 64 tokens were reasoning. Small caps can return no text.</td>
+</tr>
+<tr>
+<td>Ember chat, 512</td>
+<td>"blue"; <code>usage</code> has <code>prompt_tokens</code>, <code>completion_tokens</code>, <code>total_tokens</code>, <code>completion_tokens_details.reasoning_tokens</code> (238 of 248), <code>prompt_tokens_details.cached_tokens</code>. Reasoning is inside <code>completion_tokens</code>.</td>
+</tr>
+<tr>
+<td>Ember stream, <code>include_usage</code></td>
+<td>Content chunks, then a final chunk with <code>finish_reason</code> and the full <code>usage</code>, then <code>[DONE]</code>.</td>
+</tr>
+<tr>
+<td>Ember tool call, named <code>tool_choice</code></td>
+<td>HTTP 400: only <code>"auto"</code> is supported.</td>
+</tr>
+<tr>
+<td>Ember tool call, <code>auto</code></td>
+<td>Standard <code>tool_calls</code> (<code>id</code>, <code>type: function</code>, <code>function.name</code>, <code>function.arguments</code> JSON string); <code>finish_reason: tool_calls</code>.</td>
+</tr>
+<tr>
+<td>Ember <code>/v1/responses</code></td>
+<td>Standard Responses object: a <code>reasoning</code> item, then a <code>message</code> with <code>output_text</code>; <code>usage</code> uses <code>input_tokens</code> / <code>output_tokens</code> / <code>output_tokens_details.reasoning_tokens</code>.</td>
+</tr>
+<tr>
+<td>Spark 1.3 chat, 64 and 512</td>
+<td>Same shapes as Ember ("Blue", 385 of 395 output tokens were reasoning).</td>
+</tr>
+<tr>
+<td>End to end through <code>genai_otel.instrument()</code></td>
+<td>One <code>meta.chat.completion</code> span per call, <code>gen_ai.system=meta</code>, tokens, <code>gen_ai.usage.reasoning.output_tokens</code>, and cost from the table (Ember $0.000217, Spark 1.3 $0.001737).</td>
+</tr>
+</tbody>
+</table>
+<p>Not verified live: the Llama API (no <code>LLAMA_API_KEY</code> was available; the native shape is read from the
+<code>llama-api-client</code> 0.6.0 source: <code>completion_message</code>, <code>stop_reason</code>, and a <code>metrics</code> list with
+<code>num_prompt_tokens</code> / <code>num_completion_tokens</code> / <code>num_total_tokens</code>), and speech (<code>muse-voice-transcribe-1.0</code>; audio
+is left unwrapped for Meta clients).</p>
+<p>Found on the way, not fixed here: the shared stream finalizer in <code>base.py</code> emits no
+<code>gen_ai.usage.reasoning.output_tokens</code> or cached-token attributes for any OpenAI-compatible stream (OpenAI's own
+included); non-streamed calls emit both.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/Mandark-droid/genai_otel_instrument" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://discord.gg/6SVz6VKK" target="_blank" rel="noopener" title="discord.gg" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://pypi.org/project/genai-otel-instrument/" target="_blank" rel="noopener" title="pypi.org" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
