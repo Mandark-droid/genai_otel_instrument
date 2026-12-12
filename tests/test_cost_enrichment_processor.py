@@ -144,7 +144,7 @@ class TestCostEnrichmentSpanProcessor(unittest.TestCase):
             mock_span.set_attribute.assert_not_called()
 
     def test_on_end_with_anthropic_native_cache_usage(self):
-        """Native SDK input totals are split into standard and cache tokens."""
+        """The input total is passed on whole, with the cache counts: the calculator splits it."""
         mock_span = MagicMock(spec=Span)
         mock_span.name = "anthropic.messages.create"
         mock_span.attributes = {
@@ -167,7 +167,7 @@ class TestCostEnrichmentSpanProcessor(unittest.TestCase):
         mock_calc.assert_called_once_with(
             model="claude-sonnet-4-5",
             usage={
-                "prompt_tokens": 60,
+                "prompt_tokens": 100,
                 "completion_tokens": 20,
                 "total_tokens": 120,
                 "cache_read_input_tokens": 30,

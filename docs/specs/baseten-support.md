@@ -1,8 +1,9 @@
 # Baseten support (spec)
 
 Status: **requested by the founder on 2026-12-12 ("add that support and release a new build") and implemented**
-(`genai_otel/instrumentors/baseten_instrumentor.py`). **Not yet run against the live service** (section 9).
-Author date: 2026-12-12. Target: the next minor release after 1.48.2, together with the Meta provider.
+(`genai_otel/instrumentors/baseten_instrumentor.py`). Released in 1.49.0 with the Meta provider. **Run against the
+live Model APIs on 2026-12-12** (section 9); what that found is fixed in 1.49.1.
+Author date: 2026-12-12.
 
 ## 1. Problem
 
@@ -78,9 +79,12 @@ shared lookup. `BasetenInstrumentor.cost_calculator` returns that view; no other
 
 ### 4.2 Cached prompt tokens
 
-Baseten counts cached tokens inside `prompt_tokens`. The view bills the cached part at the cached rate and only the
-rest at the input rate (`cached_in_prompt=True`). Where a model has no cached rate (`openai/gpt-oss-120b`), cached
-tokens are billed as ordinary input. The span's `gen_ai.usage.prompt_tokens` is unchanged: it is still the full count.
+Baseten counts cached tokens inside `prompt_tokens`. The cached part is billed at the cached rate and only the rest
+at the input rate. Where a model has no cached rate (`openai/gpt-oss-120b`), cached tokens are billed as ordinary
+input. The span's `gen_ai.usage.prompt_tokens` is unchanged: it is still the full count.
+
+In 1.49.0 the Baseten price view did this (`cached_in_prompt=True`). Since 1.49.1 the calculator does it for every
+provider whose usage does not carry `prompt_tokens_excludes_cache`, and the view's parameter is ignored.
 
 ### 4.3 Dedicated deployments: no token cost
 
@@ -88,6 +92,10 @@ A dedicated deployment is billed per minute of GPU time. The SDK cannot see that
 same model name would be a spend nobody is charged. `BaseInstrumentor._token_cost_applies(span)` is a new hook
 (True by default); `BasetenInstrumentor` returns False when `server.address` ends with `.api.baseten.co`. Such a span
 has token counts, **no** `gen_ai.usage.cost.*` amount, and `gen_ai.usage.cost.pricing_source = "unpriced"`.
+
+1.49.0 applied this only to the sync client: the async wrapper set no `server.address`, so an async call to a
+dedicated deployment was priced by the token when its model name matched a row. Fixed in 1.49.1, where async spans
+carry `server.address`, `server.port` and `gen_ai.provider.name` like sync ones.
 
 ## 5. Attributes
 
@@ -114,20 +122,33 @@ stream, embeddings) with no cost, `instrument()` idempotent, the price view, and
 README provider list and count, `docs/guides/llm-providers.md` (table row and section), `docs/index.md` count,
 `examples/baseten/example.py`, `sample.env`, CHANGELOG.
 
-## 9. Live verification (not done; needs the founder's explicit go)
+## 9. Live verification (done 2026-12-12, on the founder's go)
 
-No call has been made to Baseten for this work. The test bodies follow the documented shapes, and the mechanism that
-claims a client by its host is the one verified live for Meta on 2026-12-06. A short check (six small calls on the
-cheapest model: chat, stream with usage, tool call, a thinking call, an error, async; well under one US cent) would
-confirm the usage fields, the `model` value Baseten echoes, and the error body. If it finds a difference, a patch
-release follows.
+Six calls to the Model APIs on `zai-org/GLM-5.3-Flash`: chat, stream with usage, tool call, a reasoning call, an
+unknown model, and the async client. A seventh request was refused with 429 (the account's shared limit) and
+retried. Spend: about 300 tokens in all, well under one US cent.
+
+What held: every call gave one `baseten.chat.completion` span with `gen_ai.system = "baseten"`; the `model` echoed
+is the request's id; cost was Baseten's rate (20 input and 7 output tokens recorded as $0.0000065); reasoning is in
+`reasoning_content` and counted inside `completion_tokens`; the tool call was recorded.
+
+What differed from the documentation, with the fix or test in 1.49.1:
+
+| Found live | Effect | In 1.49.1 |
+|---|---|---|
+| The async span had no `server.address`, `server.port` or `gen_ai.provider.name` | An async dedicated deployment was priced by the token (section 4.3) | Fixed in the shared async wrapper; four tests |
+| A tool-call answer has `content: null` | A warning from the OpenTelemetry SDK on every such call with content capture on | Fixed; test |
+| With `stream_options.include_usage`, every chunk carries a running `usage`, and the last chunk has no choices | None: tokens were counted once, from the last chunk | Test from the recorded chunks |
+| `usage` carries the full OpenAI detail blocks (`prompt_tokens_details.cached_tokens`, `cache_write_tokens`, `completion_tokens_details.reasoning_tokens`) | Confirms cached tokens are reported the OpenAI way | Test from the recorded usage |
+| An unknown model answers 404 with a plain string body, not an `error` object | None: the span is marked as an error | Test |
+| `chat_template_kwargs.enable_thinking = false` did not stop this model reasoning | None for the SDK | Not covered |
+
+Not exercised live: a call that hits the prompt cache (needs a long repeated prompt), a stream without
+`include_usage`, embeddings, and a dedicated deployment (none exists on the account).
 
 ## 10. Known limits
 
-- The shared chat cost formula adds the cache-read cost on top of the full prompt cost. That is right for
-  Anthropic-shaped usage (cached tokens outside the input count) and overstates OpenAI-shaped usage, where cached
-  tokens are inside `prompt_tokens` (OpenAI, Meta and others, whenever a row has a cache-read price). Baseten calls
-  are correct because the price view handles it; the shared formula is unchanged here and is a separate fix.
-- The stream finalizer does not emit reasoning or cached-token attributes for any OpenAI-compatible stream.
+- The stream finalizer does not emit reasoning or cached-token attributes, the response model or the finish
+  reason for any OpenAI-compatible stream (seen live). Streamed cost is right: it is priced from the same usage.
 - Baseten's five embedding-style or unnamed models on the pricing page (`bison-1`, `groundhog-1`, `mammoth-1`,
   `elephant-1`, `joey-1`) have no API id in the docs and no output price, so they have no row.

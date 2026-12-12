@@ -1,9 +1,9 @@
 """Baseten instrumentation (Model APIs and dedicated deployments).
 
-The tests drive the real ``openai`` client over an httpx mock transport. The
+The tests drive the real ``openai`` client over an httpx mock transport. Most
 response bodies follow the shapes in Baseten's documentation (docs.baseten.co,
-read 2026-12-12): they are NOT copied from live calls, which had not been made
-when this was written (spec section 9).
+read 2026-12-12). The ones named ``LIVE_*`` are what the Model APIs returned to
+six calls on 2026-12-12 (spec section 9), with ids and text shortened.
 """
 
 import json
@@ -563,3 +563,196 @@ def test_every_baseten_row_has_both_prices_and_a_check_date():
         assert row["promptPrice"] > 0 and row["completionPrice"] > 0, key
         assert row.get("cacheReadPrice", 1) > 0, key
         assert calc.price_checked(key, "chat") == "2026-12-12", key
+
+
+# ------------------------------------------------ what the live service returned
+LIVE_USAGE = {
+    "completion_tokens": 7,
+    "prompt_tokens": 20,
+    "total_tokens": 27,
+    "completion_tokens_details": {
+        "accepted_prediction_tokens": 4,
+        "audio_tokens": 0,
+        "reasoning_tokens": 4,
+        "rejected_prediction_tokens": 5,
+        "text_tokens": None,
+    },
+    "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": None,
+        "cached_tokens": 0,
+        "image_tokens": 0,
+        "text_tokens": None,
+    },
+}
+
+
+def _live_chunk(delta, finish_reason=None, usage=None, choices=True):
+    return {
+        "id": "chatcmpl-live",
+        "object": "chat.completion.chunk",
+        "created": 1797080225,
+        "model": FLASH,
+        "choices": (
+            [{"index": 0, "delta": delta, "finish_reason": finish_reason, "logprobs": None}]
+            if choices
+            else []
+        ),
+        "usage": usage,
+    }
+
+
+# The live stream carries a running usage on EVERY chunk, reasoning before the
+# answer, and a last chunk with no choices and the final totals.
+LIVE_STREAM_EVENTS = [
+    _live_chunk(
+        {"role": "assistant", "content": "", "reasoning_content": "Reply"},
+        usage={"completion_tokens": 1, "prompt_tokens": 20, "total_tokens": 21},
+    ),
+    _live_chunk(
+        {"content": "", "reasoning_content": ' "blue".'},
+        usage={"completion_tokens": 4, "prompt_tokens": 20, "total_tokens": 24},
+    ),
+    _live_chunk({"content": "blue"}, usage=LIVE_USAGE),
+    _live_chunk({"content": None}, finish_reason="stop", usage=LIVE_USAGE),
+    _live_chunk({}, usage=LIVE_USAGE, choices=False),
+]
+
+
+def _sse_handler(events):
+    httpx = pytest.importorskip("httpx")
+    sse = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
+
+    def handler(request):
+        return httpx.Response(
+            200, content=sse.encode(), headers={"content-type": "text/event-stream"}
+        )
+
+    return handler
+
+
+def test_live_chat_shape_is_priced_at_basetens_rate(claims, spans):
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    body = dict(CHAT_BODY, usage=LIVE_USAGE, metadata=None, moderation=None, service_tier=None)
+    client = _client(_json_handler(body))
+    inst._wrap_client(client)
+    _chat(client)
+    _, attrs = _attrs(exporter)
+    assert attrs["gen_ai.usage.prompt_tokens"] == 20
+    assert attrs["gen_ai.usage.completion_tokens"] == 7
+    assert attrs["gen_ai.usage.reasoning.output_tokens"] == 4
+    # The amount the live call recorded: 20 in at $0.15, 7 out at $0.50 per 1M.
+    assert attrs["gen_ai.usage.cost.total"] == pytest.approx(6.5e-06)
+
+
+def test_live_stream_with_usage_on_every_chunk_counts_tokens_once(claims, spans):
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    client = _client(_sse_handler(LIVE_STREAM_EVENTS))
+    inst._wrap_client(client)
+    for _ in _chat(client, stream=True, stream_options={"include_usage": True}):
+        pass
+    _, attrs = _attrs(exporter)
+    assert attrs["gen_ai.usage.prompt_tokens"] == 20
+    assert attrs["gen_ai.usage.completion_tokens"] == 7
+    assert attrs["gen_ai.usage.total_tokens"] == 27
+    assert attrs["gen_ai.usage.cost.total"] == pytest.approx(6.5e-06)
+
+
+def test_tool_call_answer_sets_no_empty_content_attribute(claims, spans, caplog):
+    """Live: a tool-call answer has content None, which the SDK rejected with a warning."""
+    exporter, tracer = spans
+    inst = _instrumentor(tracer, capture=True)
+    client = _client(_json_handler(TOOL_BODY))
+    inst._wrap_client(client)
+    with caplog.at_level("WARNING"):
+        _chat(client)
+    assert not [r for r in caplog.records if "Invalid type NoneType" in r.getMessage()]
+    span = exporter.get_finished_spans()[0]
+    completion = [e for e in span.events if e.name == "gen_ai.completion.0"]
+    assert len(completion) == 1
+    assert dict(completion[0].attributes) == {"gen_ai.completion.role": "assistant"}
+
+
+def test_live_unknown_model_error_body_is_a_plain_string(claims, spans):
+    httpx = pytest.importorskip("httpx")
+    openai = pytest.importorskip("openai")
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+
+    def handler(request):
+        return httpx.Response(404, json="please check the model you provided")
+
+    client = _client(handler).with_options(max_retries=0)
+    inst._wrap_client(client)
+    with pytest.raises(openai.NotFoundError):
+        _chat(client, model="zz-review/no-such-model")
+    finished = exporter.get_finished_spans()
+    assert len(finished) == 1
+    assert finished[0].status.status_code.name == "ERROR"
+
+
+# --------------------------------------------------------- async clients
+@pytest.mark.asyncio
+async def test_async_span_carries_the_host_and_the_provider_name(claims, spans):
+    """Live: the async span had no server.address and no gen_ai.provider.name."""
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    client = _client(_json_handler(CHAT_BODY), async_client=True)
+    inst._wrap_async_client(client)
+    await client.chat.completions.create(model=FLASH, messages=[{"role": "user", "content": "x"}])
+    _, attrs = _attrs(exporter)
+    assert attrs["server.address"] == "inference.baseten.co"
+    assert attrs["server.port"] == 443
+    assert attrs["gen_ai.provider.name"] == "baseten"
+    assert attrs["gen_ai.usage.cost.total"] == pytest.approx(21 * 0.15e-6 + 40 * 0.50e-6)
+
+
+@pytest.mark.asyncio
+async def test_async_dedicated_deployment_records_tokens_but_no_cost(claims, spans):
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    # A model id the table prices: on a dedicated deployment it must still be unpriced.
+    client = _client(_json_handler(CHAT_BODY), async_client=True, base_url=DEDICATED)
+    inst._wrap_async_client(client)
+    await client.chat.completions.create(model=FLASH, messages=[{"role": "user", "content": "x"}])
+    _, attrs = _attrs(exporter)
+    assert attrs["server.address"] == "model-abc123.api.baseten.co"
+    assert attrs["gen_ai.usage.prompt_tokens"] == 21
+    assert attrs["gen_ai.usage.cost.pricing_source"] == "unpriced"
+    assert not [
+        k for k in attrs if k.startswith("gen_ai.usage.cost.") and "pricing_source" not in k
+    ]
+
+
+@pytest.mark.asyncio
+async def test_async_dedicated_deployment_stream_records_no_cost(claims, spans):
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    client = _client(_sse_handler(STREAM_EVENTS), async_client=True, base_url=DEDICATED)
+    inst._wrap_async_client(client)
+    stream = await client.chat.completions.create(
+        model=FLASH,
+        messages=[{"role": "user", "content": "x"}],
+        stream=True,
+        stream_options={"include_usage": True},
+    )
+    async for _ in stream:
+        pass
+    _, attrs = _attrs(exporter)
+    assert attrs["gen_ai.usage.prompt_tokens"] == 21
+    assert attrs["gen_ai.usage.cost.pricing_source"] == "unpriced"
+    assert "gen_ai.usage.cost.total" not in attrs
+
+
+@pytest.mark.asyncio
+async def test_async_embeddings_on_a_dedicated_deployment_record_no_cost(claims, spans):
+    exporter, tracer = spans
+    inst = _instrumentor(tracer)
+    client = _client(_json_handler(EMBEDDING_BODY), async_client=True, base_url=DEDICATED)
+    inst._wrap_async_client(client)
+    await client.embeddings.create(model="my-embedder", input="hello")
+    _, attrs = _attrs(exporter)
+    assert attrs["server.address"] == "model-abc123.api.baseten.co"
+    assert "gen_ai.usage.cost.total" not in attrs

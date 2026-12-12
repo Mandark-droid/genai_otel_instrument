@@ -94,10 +94,12 @@ class CostEnrichmentSpanProcessor(SpanProcessor):
                 or 0
             )
 
-            # Anthropic SDK v1.14+ reports input_tokens with cache reads and
-            # writes included. The calculator prices those separately, so
-            # remove them from the standard prompt bucket before adding their
-            # dedicated cache rates.
+            # The input total on a span includes cache reads and writes (the GenAI
+            # conventions, OpenInference, the Anthropic agent SDK). It is passed on
+            # whole: the calculator takes the cached part out of the prompt bucket
+            # when the model has a cache price, and bills it as ordinary input when
+            # it has none. Subtracting here as well dropped those tokens from the
+            # bill for a model with no cache price, and twice for a decision model.
             cache_read_tokens = (
                 attributes.get("gen_ai.usage.cache_read.input_tokens")
                 or attributes.get("cache_read_input_tokens")
@@ -107,9 +109,6 @@ class CostEnrichmentSpanProcessor(SpanProcessor):
                 attributes.get("gen_ai.usage.cache_write.input_tokens")
                 or attributes.get("cache_creation_input_tokens")
                 or 0
-            )
-            prompt_tokens = max(
-                int(prompt_tokens) - int(cache_read_tokens) - int(cache_write_tokens), 0
             )
 
             # Skip if no tokens recorded
@@ -152,12 +151,7 @@ class CostEnrichmentSpanProcessor(SpanProcessor):
             usage = {
                 "prompt_tokens": int(prompt_tokens),
                 "completion_tokens": int(completion_tokens),
-                "total_tokens": (
-                    int(prompt_tokens)
-                    + int(cache_read_tokens)
-                    + int(cache_write_tokens)
-                    + int(completion_tokens)
-                ),
+                "total_tokens": int(prompt_tokens) + int(completion_tokens),
             }
             if cache_read_tokens:
                 usage["cache_read_input_tokens"] = int(cache_read_tokens)

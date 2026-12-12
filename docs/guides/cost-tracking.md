@@ -183,7 +183,9 @@ and the recorded cost would then depend on which aggregator was indexed first.
 ## Special Pricing
 
 - **Reasoning tokens**: OpenAI o1/o3 series have separate pricing for reasoning tokens
-- **Cache pricing**: Anthropic prompt caching costs (read/write rates)
+- **Cache pricing**: prompt caching costs (read/write rates). Cached tokens are billed once: at the cache-read
+  price when the model has one, and the rest of the prompt at the input price. See
+  [Cached prompt tokens](#cached-prompt-tokens)
 - **Batch pricing**: Some providers offer discounted batch pricing
 - **Tiered and scheduled prices**: Claude Haiku 5.5 (above 100K prompt tokens), GPT-6.x (above 272K), DeepSeek (peak hours) and introductory prices (Gemini 4 Argon to 2026-11-30, Gemini 3.8 TTS to 2026-12-31) are stored at the base or current rate; each entry's `note` states the other rates
 - **Hardware pricing**: Replicate charges per second of GPU/CPU time
@@ -207,6 +209,27 @@ A call's model name is matched to a key in the pricing file:
 A name no key prices is reported as unpriced (`pricing_source`), or estimated from a parameter
 count in the name. It is never billed at another model's price. Use
 `CostCalculator().resolve_model_key(model, call_type)` to see which key prices a name.
+
+### Cached prompt tokens
+
+Providers report cached input in two ways, and the SDK prices both so that no token is billed twice:
+
+| The provider's input count | Who | How it is priced |
+|---|---|---|
+| Includes the cached tokens | OpenAI (chat and Responses), Meta, Databricks, Baseten, Gemini, vLLM, CrewAI | cached tokens at the cache-read price, the rest of the prompt at the input price |
+| Leaves the cached tokens out | Anthropic, CometAPI's Anthropic-style route | the input count at the input price, plus cache reads and writes at their own prices |
+
+A model with no cache-read price in the table has its cached tokens billed as ordinary input.
+`gen_ai.usage.prompt_tokens` on the span is always the provider's own input count;
+`gen_ai.usage.cost.prompt` covers only the part not billed under `gen_ai.usage.cost.cache_read`
+or `gen_ai.usage.cost.cache_write`.
+
+Before 1.49.1 the first group was overstated: the whole prompt was billed at the input price and
+the cached tokens were added again. Costs recorded by earlier versions for cache-hitting calls on
+those providers are too high and are not corrected after the fact.
+
+If you call `CostCalculator` yourself with usage whose `prompt_tokens` leaves the cache out, set
+`usage["prompt_tokens_excludes_cache"] = True`.
 
 ### A host that charges its own price
 

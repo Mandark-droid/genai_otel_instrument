@@ -197,7 +197,7 @@ class TestCostEnrichingSpanExporter(unittest.TestCase):
         )
 
     def test_enrich_span_with_anthropic_native_cache_usage(self):
-        """Native SDK input totals are split into standard and cache tokens."""
+        """The input total is passed on whole, with the cache counts: the calculator splits it."""
         self.mock_calculator.calculate_granular_cost.return_value = {"total": 0.05}
         exporter = CostEnrichingSpanExporter(self.mock_exporter, self.mock_calculator)
         span = self._create_span(
@@ -217,7 +217,7 @@ class TestCostEnrichingSpanExporter(unittest.TestCase):
         self.mock_calculator.calculate_granular_cost.assert_called_once_with(
             model="claude-sonnet-4-5",
             usage={
-                "prompt_tokens": 60,
+                "prompt_tokens": 100,
                 "completion_tokens": 20,
                 "total_tokens": 120,
                 "cache_read_input_tokens": 30,

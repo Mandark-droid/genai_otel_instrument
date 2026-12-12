@@ -14,7 +14,12 @@ from opentelemetry import trace
 
 from ..config import OTelConfig
 from ..routing import is_our_model_call, parse_header_allowlist, record_response_headers
-from .base import BaseInstrumentor, find_base_url_claim, strip_content_attributes
+from .base import (
+    BaseInstrumentor,
+    _server_attributes,
+    find_base_url_claim,
+    strip_content_attributes,
+)
 from .decision import (
     PROTOCOL_GRANITE_ADAPTER,
     PROTOCOL_OPENAI_DECISIONS,
@@ -578,11 +583,28 @@ class OpenAIInstrumentor(BaseInstrumentor):
                         # stripped here, so an AsyncOpenAI application put its
                         # instructions on the span with content capture off.
                         attrs = strip_content_attributes(
-                            extract_attributes(None, args, kwargs), instrumentor.config
+                            instrumentor._with_provider_aliases(
+                                extract_attributes(None, args, kwargs)
+                            ),
+                            instrumentor.config,
                         )
                         for key, value in attrs.items():
                             span.set_attribute(key, value)
                         operation = attrs.get("gen_ai.operation.name")
+                        # Endpoint identity, as the sync wrapper records it. The
+                        # method is bound to its resource, which leads to the
+                        # client's base URL. Without it an async span had no
+                        # server.address, so a rule keyed on the host (a
+                        # deployment not billed by the token) never applied.
+                        try:
+                            resource = getattr(func, "__self__", None)
+                            for key, value in _server_attributes(resource).items():
+                                if key not in attrs:
+                                    span.set_attribute(key, value)
+                        except Exception as e:  # pragma: no cover - defensive
+                            logger.debug(
+                                "Could not derive server attributes for '%s': %s", span_name, e
+                            )
 
                     start_time = time.time()
                     try:
@@ -1148,14 +1170,13 @@ class OpenAIInstrumentor(BaseInstrumentor):
             for idx, choice in enumerate(result.choices):
                 if hasattr(choice, "message") and hasattr(choice.message, "content"):
                     content = _cap_content(config, choice.message.content)
-                    # Add as event for observability
-                    span.add_event(
-                        f"gen_ai.completion.{idx}",
-                        attributes={
-                            "gen_ai.completion.role": "assistant",
-                            "gen_ai.completion.content": content,
-                        },
-                    )
+                    # Add as event for observability. A tool-call answer has no
+                    # text (content is None): the event is still recorded, without
+                    # a None attribute the SDK would reject with a warning.
+                    event_attributes = {"gen_ai.completion.role": "assistant"}
+                    if content is not None:
+                        event_attributes["gen_ai.completion.content"] = content
+                    span.add_event(f"gen_ai.completion.{idx}", attributes=event_attributes)
                     # Capture first completion for evaluation
                     if idx == 0:
                         response_text = content

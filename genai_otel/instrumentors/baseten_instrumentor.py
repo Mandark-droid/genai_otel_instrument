@@ -79,9 +79,7 @@ class BasetenInstrumentor(OpenAIInstrumentor):
         Built on each use because the calculator underneath is resolved from the
         current configuration (custom pricing) every time.
         """
-        return ProviderPricing(
-            BaseInstrumentor.cost_calculator.fget(self), _CLAIM_NAME, cached_in_prompt=True
-        )
+        return ProviderPricing(BaseInstrumentor.cost_calculator.fget(self), _CLAIM_NAME)
 
     @cost_calculator.setter
     def cost_calculator(self, value) -> None:

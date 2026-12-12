@@ -6,6 +6,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.1] - 2026-12-12
+
+Cached prompt tokens are billed once, and three fixes from the first live calls to Baseten.
+
+### Fixed
+- **Cached prompt tokens were billed twice on OpenAI-shaped usage.** The chat cost formula billed `prompt_tokens`
+  in full and then added the cached tokens again at the cache-read price. That is right only where the provider
+  leaves cached tokens out of its input count (Anthropic, and CometAPI's Anthropic-style route, which both say so
+  with `prompt_tokens_excludes_cache`). Everywhere else the cached tokens are already inside `prompt_tokens`:
+  the OpenAI instrumentor and the providers built on it (OpenAI chat and Responses, Meta, Databricks, Baseten),
+  Gemini, vLLM and CrewAI. The cached part is now billed at the cache-read price and only the rest at the input
+  price. **Recorded cost goes down** for any call that hit a prompt cache on a model whose row has a cache-read
+  price (645 of the 1,749 chat rows). Example, `gpt-5` with 2,000 prompt tokens of which 1,500 were cached: the
+  input side was recorded as $0.0026875 and is now $0.0008125. Token counts on the span are unchanged
+  (`gen_ai.usage.prompt_tokens` is still the full count); only `gen_ai.usage.cost.prompt` and
+  `gen_ai.usage.cost.total` move. Baseten calls were already right in 1.49.0 through its price view. Streamed
+  calls are covered: they are priced from the same usage.
+- **Spans priced after the fact dropped cached tokens from the bill.** `CostEnrichmentSpanProcessor` and
+  `CostEnrichingSpanExporter` took cache reads and writes out of the input count before pricing, whether or not
+  the model had a cache price. With no cache price those tokens were billed at nothing, and for a decision model
+  they were subtracted a second time by the decision formula. Both now pass the whole input count on and the
+  calculator decides: cached tokens are billed at the cache price when the row has one and as ordinary input
+  when it has none.
+- **`AsyncOpenAI` spans had no `server.address`, `server.port` or `gen_ai.provider.name`.** The async wrapper
+  skipped the endpoint and provider attributes the sync wrapper sets. Seen on the first live Baseten call. It
+  also meant an async client on a Baseten **dedicated deployment** was priced by the token in 1.49.0 whenever its
+  model name matched a price row, although such a deployment is billed for the time it runs: the rule that
+  leaves it unpriced reads `server.address`. Async spans now carry all three, and async dedicated-deployment
+  calls (chat, stream, embeddings) record tokens and no cost, like the sync ones.
+- **A tool-call answer logged `Invalid type NoneType for attribute 'gen_ai.completion.content'`.** With content
+  capture on, an answer that is only a tool call has no text; the completion event was given a `None` attribute,
+  which the OpenTelemetry SDK rejects with a warning on every such call. The event is still recorded, without
+  that attribute.
+
+### Changed
+- **`CostCalculator.calculate_cost` / `calculate_granular_cost` read `usage["prompt_tokens"]` as the whole input,
+  cached tokens included**, unless `usage["prompt_tokens_excludes_cache"]` is `True`. This is the rule the token
+  metrics have followed since 1.37.0. Code that calls the calculator directly with Anthropic-shaped usage (input
+  count without the cache) must set that key, or its prompt cost drops by the cached tokens. One safeguard: when
+  the cache counts are larger than `prompt_tokens` they cannot be inside it, and the usage is read as the
+  excluded shape.
+- `ProviderPricing(..., cached_in_prompt=...)` is accepted and ignored: the calculator now applies that rule
+  itself for every caller.
+
+### Verified
+- **Baseten, live.** Six calls to the Model APIs on 2026-12-12 (`zai-org/GLM-5.3-Flash`: chat, stream with
+  usage, tool call, a reasoning call, an unknown model, async). Each gave one `baseten.chat.completion` span with
+  Baseten's own price. What differed from the documentation, all now covered by tests built from the recorded
+  shapes: a stream sent with `stream_options.include_usage` carries a running `usage` on every chunk and a last
+  chunk with no choices (tokens are counted once, from the last); `usage` has the full OpenAI detail blocks, with
+  `prompt_tokens_details.cached_tokens`; an unknown model answers 404 with a plain string body. Not exercised
+  live: a call that hits the prompt cache, and a dedicated deployment.
+
 ## [1.49.0] - 2026-12-12
 
 Two OpenAI-compatible hosts get their own provider: Meta (Muse API and Llama API) and Baseten.

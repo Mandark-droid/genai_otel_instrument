@@ -398,8 +398,11 @@ class CostCalculator:
         - prompt: Prompt tokens cost
         - completion: Completion tokens cost
         - reasoning: Reasoning tokens cost (OpenAI o1 models)
-        - cache_read: Cache read cost (Anthropic)
-        - cache_write: Cache write cost (Anthropic)
+        - cache_read: Cached input cost, at the row's cache-read price
+        - cache_write: Cache write cost, at the row's cache-write price
+
+        ``prompt`` covers only the input not billed under ``cache_read`` or
+        ``cache_write``; see :meth:`_calculate_chat_cost_granular`.
         """
         if not self.pricing_data:
             return {
@@ -611,6 +614,11 @@ class CostCalculator:
     def _calculate_chat_cost_granular(self, model: str, usage: Dict[str, int]) -> Dict[str, float]:
         """Calculate granular cost breakdown for chat models.
 
+        ``usage["prompt_tokens"]`` is the whole input, cached tokens included, unless
+        ``usage["prompt_tokens_excludes_cache"]`` is True. Cached tokens the row has a
+        price for are billed at that price and the rest of the prompt at the input
+        price, so no token is billed twice.
+
         Returns:
             Dict with keys: total, prompt, completion, reasoning, cache_read, cache_write
         """
@@ -625,11 +633,35 @@ class CostCalculator:
                 "cache_write": 0.0,
             }
 
-        # Standard prompt and completion tokens
-        prompt_tokens = usage.get("prompt_tokens", 0)
-        completion_tokens = usage.get("completion_tokens", 0)
+        prompt_tokens = usage.get("prompt_tokens") or 0
+        completion_tokens = usage.get("completion_tokens") or 0
 
-        prompt_cost = (prompt_tokens / 1000) * pricing.get("promptPrice", 0.0)
+        # Cached input. Only tokens the row prices separately leave the prompt
+        # bucket; with no cache price they are ordinary input at the input price.
+        cache_read_tokens = usage.get("cache_read_input_tokens") or 0
+        cache_write_tokens = usage.get("cache_creation_input_tokens") or 0
+        priced_read = (
+            cache_read_tokens if cache_read_tokens > 0 and "cacheReadPrice" in pricing else 0
+        )
+        priced_write = (
+            cache_write_tokens if cache_write_tokens > 0 and "cacheWritePrice" in pricing else 0
+        )
+        cache_read_cost = (priced_read / 1000) * (pricing.get("cacheReadPrice") or 0.0)
+        cache_write_cost = (priced_write / 1000) * (pricing.get("cacheWritePrice") or 0.0)
+
+        # prompt_tokens is the whole input, cached part included (OpenAI and every
+        # OpenAI-compatible host, Gemini, vLLM), unless the usage says it leaves the
+        # cache out (Anthropic). Billing it in full and adding the cached tokens
+        # again charged them twice. Cache counts larger than prompt_tokens cannot
+        # be inside it, so that usage is read as the excluded shape too.
+        billable_prompt = prompt_tokens
+        if (
+            usage.get("prompt_tokens_excludes_cache") is not True
+            and priced_read + priced_write <= prompt_tokens
+        ):
+            billable_prompt = prompt_tokens - priced_read - priced_write
+
+        prompt_cost = (billable_prompt / 1000) * pricing.get("promptPrice", 0.0)
         completion_cost = (completion_tokens / 1000) * pricing.get("completionPrice", 0.0)
 
         # Reasoning tokens (OpenAI o1 models)
@@ -641,17 +673,6 @@ class CostCalculator:
         reasoning_cost = 0.0
         if reasoning_tokens > 0 and "reasoningPrice" in pricing:
             reasoning_cost = (reasoning_tokens / 1000) * pricing.get("reasoningPrice", 0.0)
-
-        # Cache costs (Anthropic models)
-        cache_read_tokens = usage.get("cache_read_input_tokens", 0)
-        cache_write_tokens = usage.get("cache_creation_input_tokens", 0)
-        cache_read_cost = 0.0
-        cache_write_cost = 0.0
-
-        if cache_read_tokens > 0 and "cacheReadPrice" in pricing:
-            cache_read_cost = (cache_read_tokens / 1000) * pricing.get("cacheReadPrice", 0.0)
-        if cache_write_tokens > 0 and "cacheWritePrice" in pricing:
-            cache_write_cost = (cache_write_tokens / 1000) * pricing.get("cacheWritePrice", 0.0)
 
         total_cost = (
             prompt_cost + completion_cost + reasoning_cost + cache_read_cost + cache_write_cost
@@ -1190,11 +1211,9 @@ class ProviderPricing:
     case-insensitive) and falls back to the shared lookup when the host has no row
     for the model, so an unlisted model is priced exactly as it was before.
 
-    ``cached_in_prompt`` is for hosts that report OpenAI-shaped usage, where the
-    cached tokens are already inside ``prompt_tokens``: the cached part is then
-    billed at the cache-read price and only the rest at the input price. It applies
-    only when the row has a cache-read price; without one, cached tokens are billed
-    at the input price like any other prompt token.
+    ``cached_in_prompt`` is accepted and ignored. Since 1.49.1 the calculator
+    itself bills cached tokens once for any usage that does not carry
+    ``prompt_tokens_excludes_cache``, so a host no longer has to ask for it.
 
     Everything else is delegated to the wrapped calculator.
     """
@@ -1204,7 +1223,6 @@ class ProviderPricing:
     ) -> None:
         self._calculator = calculator
         self._prefix = f"{provider}/"
-        self._cached_in_prompt = cached_in_prompt
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._calculator, name)
@@ -1219,37 +1237,15 @@ class ProviderPricing:
             return scoped
         return model
 
-    def _billable_usage(self, model: Any, usage: Dict[str, Any], call_type: str) -> Dict[str, Any]:
-        if not self._cached_in_prompt or not isinstance(usage, dict):
-            return usage
-        cached = usage.get("cache_read_input_tokens") or 0
-        prompt = usage.get("prompt_tokens") or 0
-        if not isinstance(cached, (int, float)) or not isinstance(prompt, (int, float)):
-            return usage
-        if cached <= 0 or prompt <= 0:
-            return usage
-        key = self._calculator.resolve_model_key(model, call_type)
-        section = self._calculator.pricing_data.get(self._calculator._section_for(call_type))
-        row = section.get(key) if isinstance(section, dict) and key else None
-        if not isinstance(row, dict) or "cacheReadPrice" not in row:
-            return usage
-        billable = dict(usage)
-        billable["prompt_tokens"] = prompt - min(cached, prompt)
-        return billable
-
     def calculate_cost(self, model: str, usage: Dict[str, Any], call_type: str) -> float:
         model = self.scoped_model(model, call_type)
-        return self._calculator.calculate_cost(
-            model, self._billable_usage(model, usage, call_type), call_type
-        )
+        return self._calculator.calculate_cost(model, usage, call_type)
 
     def calculate_granular_cost(
         self, model: str, usage: Dict[str, Any], call_type: str
     ) -> Dict[str, float]:
         model = self.scoped_model(model, call_type)
-        return self._calculator.calculate_granular_cost(
-            model, self._billable_usage(model, usage, call_type), call_type
-        )
+        return self._calculator.calculate_granular_cost(model, usage, call_type)
 
     def pricing_source(self, model: str, call_type: str = "chat") -> str:
         return self._calculator.pricing_source(self.scoped_model(model, call_type), call_type)

@@ -216,11 +216,14 @@ class TestCostCalculator(unittest.TestCase):
             "cacheWritePrice": 0.00375,
         }
 
+        # Anthropic's shape: prompt_tokens is the uncached input only, and the usage
+        # says so. Without the marker the cache counts would be read as part of it.
         usage = {
             "prompt_tokens": 1000,
             "completion_tokens": 2000,
             "cache_read_input_tokens": 500,
             "cache_creation_input_tokens": 200,
+            "prompt_tokens_excludes_cache": True,
         }
 
         costs = self.calculator.calculate_granular_cost("claude-3-5-sonnet-20241022", usage, "chat")
