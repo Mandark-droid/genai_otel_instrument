@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.2] - 2026-12-12
+
+Pricing only: GPT-6.3 Astra.
+
+### Added
+- **GPT-6.3 Astra pricing** (OpenAI, released 2026-12-11): `gpt-6.3-astra` and the dashed `gpt-6-3-astra` at input
+  $8, output $40, cache read $0.40 and 30-minute cache write $10 per 1M tokens, the same rates as GPT-6.2 Astra; and
+  the healthcare configuration `gpt-6.3-astra-healthcare` (dotted, dashed and `openai/` forms) at the same price.
+  Source: developers.openai.com/api/docs/pricing, checked 2026-12-12. Until this release a GPT-6.3 call was recorded
+  with no cost (`pricing_source = unpriced`): the lookup rule does not bill a new version at an older version's
+  price. The flat schema stores the base tier: above 272,000 tokens of context the vendor charges $16 / $60, and the
+  Fast and Batch tiers are not modelled. OpenAI lists no GPT-6.3 Sol, Luna or Terra, so none is added.
+
 ## [1.49.1] - 2026-12-12
 
 Cached prompt tokens are billed once, and three fixes from the first live calls to Baseten.

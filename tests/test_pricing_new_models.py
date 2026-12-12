@@ -1116,6 +1116,64 @@ def test_digitalocean_openai_dashed_ids_keep_base_price(
     assert costs["completion"] == pytest.approx(completion_price)
 
 
+# --- GPT-6.3 Astra (released 2026-12-11) -------------------------------------
+# developers.openai.com/api/docs/pricing, checked 2026-12-12: the same rates as
+# GPT-6.2 Astra ($8/$40, cache read $0.40, 30-minute cache write $10), and a
+# healthcare configuration at the same price. Before this row a "6.3" name was
+# unpriced (the lookup rule never bills a new version at an older one's price).
+# The page lists no GPT-6.3 Sol, Luna or Terra, so none is added.
+GPT_6_3_MODELS = [
+    ("gpt-6.3-astra", 0.008, 0.04, 0.0004, 0.01),
+    ("gpt-6-3-astra", 0.008, 0.04, 0.0004, 0.01),
+    ("openai/gpt-6.3-astra", 0.008, 0.04, 0.0004, 0.01),
+    ("gpt-6.3-astra-healthcare", 0.008, 0.04, 0.0004, 0.01),
+    ("gpt-6-3-astra-healthcare", 0.008, 0.04, 0.0004, 0.01),
+    ("openai/gpt-6.3-astra-healthcare", 0.008, 0.04, 0.0004, 0.01),
+    ("gpt-6.2-astra", 0.008, 0.04, 0.0004, 0.01),
+    ("gpt-6-astra", 0.01, 0.05, 0.001, 0.0125),
+]
+
+
+@pytest.mark.parametrize(
+    "model,prompt_price,completion_price,cache_read,cache_write", GPT_6_3_MODELS
+)
+def test_gpt_6_3_priced(calc, model, prompt_price, completion_price, cache_read, cache_write):
+    usage = {
+        "prompt_tokens": 1000,
+        "completion_tokens": 1000,
+        "cache_read_input_tokens": 1000,
+        "cache_creation_input_tokens": 1000,
+    }
+    costs = calc.calculate_granular_cost(model, usage, "chat")
+    assert costs["completion"] == pytest.approx(completion_price)
+    assert costs["cache_read"] == pytest.approx(cache_read)
+    assert costs["cache_write"] == pytest.approx(cache_write)
+    plain = calc.calculate_granular_cost(
+        model, {"prompt_tokens": 1000, "completion_tokens": 0}, "chat"
+    )
+    assert plain["prompt"] == pytest.approx(prompt_price)
+
+
+@pytest.mark.parametrize(
+    "requested,expected_key",
+    [
+        ("gpt-6.3-astra-2026-12-11", "gpt-6.3-astra"),
+        ("gpt-6.3-astra-healthcare-2026-12-11", "gpt-6.3-astra-healthcare"),
+    ],
+)
+def test_gpt_6_3_snapshot_routes_to_its_own_row(calc, requested, expected_key):
+    assert calc._normalize_model_name(requested, "chat") == expected_key
+
+
+@pytest.mark.parametrize("name", ["gpt-6.3-sol", "gpt-6.3-luna", "gpt-6.3-terra"])
+def test_gpt_6_3_siblings_the_vendor_has_not_listed_stay_unpriced(calc, name):
+    """A 6.3 sibling OpenAI has not priced must not borrow a 6.x row."""
+    costs = calc.calculate_granular_cost(
+        name, {"prompt_tokens": 1000, "completion_tokens": 1000}, "chat"
+    )
+    assert costs["total"] == 0
+
+
 # --- November 2026 sweep -------------------------------------------------------
 # New releases since the Oct 3 sweep, and existing ids that billed the wrong
 # price. Vendor pricing pages are the source; models.dev only found the models.
