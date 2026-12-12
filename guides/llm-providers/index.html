@@ -2490,7 +2490,8 @@ spans named <code>baseten.chat.completion</code>:</p>
 <li><strong>Model APIs</strong> (<code>https://inference.baseten.co/v1</code>, hosted open models billed by the
   token): call it with the <code>openai</code> client,
   <code>OpenAI(base_url="https://inference.baseten.co/v1", api_key=os.environ["BASETEN_API_KEY"])</code>.
-  Chat completions, streaming, tool calls, and the sync and async clients are traced. Pass
+  Chat completions, streaming, tool calls, and the sync and async clients are traced
+  (checked against the live service on 2026-12-12). Pass
   <code>stream_options={"include_usage": True}</code> on a stream, or Baseten sends no token counts
   and the span has none. Reasoning models count their reasoning inside
   <code>completion_tokens</code>; <code>gen_ai.usage.reasoning.output_tokens</code> records it on non-streamed

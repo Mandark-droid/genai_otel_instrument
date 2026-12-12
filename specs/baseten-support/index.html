@@ -1520,10 +1520,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-live-verification-not-done-needs-the-founders-explicit-go" class="md-nav__link">
+  <a href="#9-live-verification-done-2026-12-12-on-the-founders-go" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Live verification (not done; needs the founder's explicit go)
+        9. Live verification (done 2026-12-12, on the founder's go)
       
     </span>
   </a>
@@ -1563,8 +1563,9 @@
 
 <h1 id="baseten-support-spec">Baseten support (spec)<a class="headerlink" href="#baseten-support-spec" title="Permanent link">&para;</a></h1>
 <p>Status: <strong>requested by the founder on 2026-12-12 ("add that support and release a new build") and implemented</strong>
-(<code>genai_otel/instrumentors/baseten_instrumentor.py</code>). <strong>Not yet run against the live service</strong> (section 9).
-Author date: 2026-12-12. Target: the next minor release after 1.48.2, together with the Meta provider.</p>
+(<code>genai_otel/instrumentors/baseten_instrumentor.py</code>). Released in 1.49.0 with the Meta provider. <strong>Run against the
+live Model APIs on 2026-12-12</strong> (section 9); what that found is fixed in 1.49.1.
+Author date: 2026-12-12.</p>
 <h2 id="1-problem">1. Problem<a class="headerlink" href="#1-problem" title="Permanent link">&para;</a></h2>
 <p>Baseten sells model inference in two forms, both OpenAI-compatible and both normally called with the <code>openai</code> client.
 Before this change such a client was traced by the generic OpenAI instrumentor, so:</p>
@@ -1660,14 +1661,19 @@ shared lookup. <code>BasetenInstrumentor.cost_calculator</code> returns that vie
 <li>The LiteLLM model string for Baseten is also <code>baseten/&lt;model id&gt;</code>, so those calls find the same rows.</li>
 </ul>
 <h3 id="42-cached-prompt-tokens">4.2 Cached prompt tokens<a class="headerlink" href="#42-cached-prompt-tokens" title="Permanent link">&para;</a></h3>
-<p>Baseten counts cached tokens inside <code>prompt_tokens</code>. The view bills the cached part at the cached rate and only the
-rest at the input rate (<code>cached_in_prompt=True</code>). Where a model has no cached rate (<code>openai/gpt-oss-120b</code>), cached
-tokens are billed as ordinary input. The span's <code>gen_ai.usage.prompt_tokens</code> is unchanged: it is still the full count.</p>
+<p>Baseten counts cached tokens inside <code>prompt_tokens</code>. The cached part is billed at the cached rate and only the rest
+at the input rate. Where a model has no cached rate (<code>openai/gpt-oss-120b</code>), cached tokens are billed as ordinary
+input. The span's <code>gen_ai.usage.prompt_tokens</code> is unchanged: it is still the full count.</p>
+<p>In 1.49.0 the Baseten price view did this (<code>cached_in_prompt=True</code>). Since 1.49.1 the calculator does it for every
+provider whose usage does not carry <code>prompt_tokens_excludes_cache</code>, and the view's parameter is ignored.</p>
 <h3 id="43-dedicated-deployments-no-token-cost">4.3 Dedicated deployments: no token cost<a class="headerlink" href="#43-dedicated-deployments-no-token-cost" title="Permanent link">&para;</a></h3>
 <p>A dedicated deployment is billed per minute of GPU time. The SDK cannot see that bill, and a per-token price for the
 same model name would be a spend nobody is charged. <code>BaseInstrumentor._token_cost_applies(span)</code> is a new hook
 (True by default); <code>BasetenInstrumentor</code> returns False when <code>server.address</code> ends with <code>.api.baseten.co</code>. Such a span
 has token counts, <strong>no</strong> <code>gen_ai.usage.cost.*</code> amount, and <code>gen_ai.usage.cost.pricing_source = "unpriced"</code>.</p>
+<p>1.49.0 applied this only to the sync client: the async wrapper set no <code>server.address</code>, so an async call to a
+dedicated deployment was priced by the token when its model name matched a row. Fixed in 1.49.1, where async spans
+carry <code>server.address</code>, <code>server.port</code> and <code>gen_ai.provider.name</code> like sync ones.</p>
 <h2 id="5-attributes">5. Attributes<a class="headerlink" href="#5-attributes" title="Permanent link">&para;</a></h2>
 <p>No attribute is renamed or removed. A Baseten call that used to read <code>gen_ai.system = "openai"</code> now reads
 <code>"baseten"</code>, and its span name starts with <code>baseten.</code> instead of <code>openai.</code>. A reader that filters on
@@ -1687,19 +1693,61 @@ stream, embeddings) with no cost, <code>instrument()</code> idempotent, the pric
 <h2 id="8-docs">8. Docs<a class="headerlink" href="#8-docs" title="Permanent link">&para;</a></h2>
 <p>README provider list and count, <code>docs/guides/llm-providers.md</code> (table row and section), <code>docs/index.md</code> count,
 <code>examples/baseten/example.py</code>, <code>sample.env</code>, CHANGELOG.</p>
-<h2 id="9-live-verification-not-done-needs-the-founders-explicit-go">9. Live verification (not done; needs the founder's explicit go)<a class="headerlink" href="#9-live-verification-not-done-needs-the-founders-explicit-go" title="Permanent link">&para;</a></h2>
-<p>No call has been made to Baseten for this work. The test bodies follow the documented shapes, and the mechanism that
-claims a client by its host is the one verified live for Meta on 2026-12-06. A short check (six small calls on the
-cheapest model: chat, stream with usage, tool call, a thinking call, an error, async; well under one US cent) would
-confirm the usage fields, the <code>model</code> value Baseten echoes, and the error body. If it finds a difference, a patch
-release follows.</p>
+<h2 id="9-live-verification-done-2026-12-12-on-the-founders-go">9. Live verification (done 2026-12-12, on the founder's go)<a class="headerlink" href="#9-live-verification-done-2026-12-12-on-the-founders-go" title="Permanent link">&para;</a></h2>
+<p>Six calls to the Model APIs on <code>zai-org/GLM-5.3-Flash</code>: chat, stream with usage, tool call, a reasoning call, an
+unknown model, and the async client. A seventh request was refused with 429 (the account's shared limit) and
+retried. Spend: about 300 tokens in all, well under one US cent.</p>
+<p>What held: every call gave one <code>baseten.chat.completion</code> span with <code>gen_ai.system = "baseten"</code>; the <code>model</code> echoed
+is the request's id; cost was Baseten's rate (20 input and 7 output tokens recorded as $0.0000065); reasoning is in
+<code>reasoning_content</code> and counted inside <code>completion_tokens</code>; the tool call was recorded.</p>
+<p>What differed from the documentation, with the fix or test in 1.49.1:</p>
+<table>
+<thead>
+<tr>
+<th>Found live</th>
+<th>Effect</th>
+<th>In 1.49.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The async span had no <code>server.address</code>, <code>server.port</code> or <code>gen_ai.provider.name</code></td>
+<td>An async dedicated deployment was priced by the token (section 4.3)</td>
+<td>Fixed in the shared async wrapper; four tests</td>
+</tr>
+<tr>
+<td>A tool-call answer has <code>content: null</code></td>
+<td>A warning from the OpenTelemetry SDK on every such call with content capture on</td>
+<td>Fixed; test</td>
+</tr>
+<tr>
+<td>With <code>stream_options.include_usage</code>, every chunk carries a running <code>usage</code>, and the last chunk has no choices</td>
+<td>None: tokens were counted once, from the last chunk</td>
+<td>Test from the recorded chunks</td>
+</tr>
+<tr>
+<td><code>usage</code> carries the full OpenAI detail blocks (<code>prompt_tokens_details.cached_tokens</code>, <code>cache_write_tokens</code>, <code>completion_tokens_details.reasoning_tokens</code>)</td>
+<td>Confirms cached tokens are reported the OpenAI way</td>
+<td>Test from the recorded usage</td>
+</tr>
+<tr>
+<td>An unknown model answers 404 with a plain string body, not an <code>error</code> object</td>
+<td>None: the span is marked as an error</td>
+<td>Test</td>
+</tr>
+<tr>
+<td><code>chat_template_kwargs.enable_thinking = false</code> did not stop this model reasoning</td>
+<td>None for the SDK</td>
+<td>Not covered</td>
+</tr>
+</tbody>
+</table>
+<p>Not exercised live: a call that hits the prompt cache (needs a long repeated prompt), a stream without
+<code>include_usage</code>, embeddings, and a dedicated deployment (none exists on the account).</p>
 <h2 id="10-known-limits">10. Known limits<a class="headerlink" href="#10-known-limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li>The shared chat cost formula adds the cache-read cost on top of the full prompt cost. That is right for
-  Anthropic-shaped usage (cached tokens outside the input count) and overstates OpenAI-shaped usage, where cached
-  tokens are inside <code>prompt_tokens</code> (OpenAI, Meta and others, whenever a row has a cache-read price). Baseten calls
-  are correct because the price view handles it; the shared formula is unchanged here and is a separate fix.</li>
-<li>The stream finalizer does not emit reasoning or cached-token attributes for any OpenAI-compatible stream.</li>
+<li>The stream finalizer does not emit reasoning or cached-token attributes, the response model or the finish
+  reason for any OpenAI-compatible stream (seen live). Streamed cost is right: it is priced from the same usage.</li>
 <li>Baseten's five embedding-style or unnamed models on the pricing page (<code>bison-1</code>, <code>groundhog-1</code>, <code>mammoth-1</code>,
   <code>elephant-1</code>, <code>joey-1</code>) have no API id in the docs and no output price, so they have no row.</li>
 </ul>

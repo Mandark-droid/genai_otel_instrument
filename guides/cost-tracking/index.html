@@ -878,6 +878,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#cached-prompt-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cached prompt tokens
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#a-host-that-charges-its-own-price" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1688,6 +1699,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#cached-prompt-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cached prompt tokens
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#a-host-that-charges-its-own-price" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2111,7 +2133,9 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 <h2 id="special-pricing">Special Pricing<a class="headerlink" href="#special-pricing" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Reasoning tokens</strong>: OpenAI o1/o3 series have separate pricing for reasoning tokens</li>
-<li><strong>Cache pricing</strong>: Anthropic prompt caching costs (read/write rates)</li>
+<li><strong>Cache pricing</strong>: prompt caching costs (read/write rates). Cached tokens are billed once: at the cache-read
+  price when the model has one, and the rest of the prompt at the input price. See
+  <a href="#cached-prompt-tokens">Cached prompt tokens</a></li>
 <li><strong>Batch pricing</strong>: Some providers offer discounted batch pricing</li>
 <li><strong>Tiered and scheduled prices</strong>: Claude Haiku 5.5 (above 100K prompt tokens), GPT-6.x (above 272K), DeepSeek (peak hours) and introductory prices (Gemini 4 Argon to 2026-11-30, Gemini 3.8 TTS to 2026-12-31) are stored at the base or current rate; each entry's <code>note</code> states the other rates</li>
 <li><strong>Hardware pricing</strong>: Replicate charges per second of GPU/CPU time</li>
@@ -2134,6 +2158,38 @@ and the recorded cost would then depend on which aggregator was indexed first.</
 <p>A name no key prices is reported as unpriced (<code>pricing_source</code>), or estimated from a parameter
 count in the name. It is never billed at another model's price. Use
 <code>CostCalculator().resolve_model_key(model, call_type)</code> to see which key prices a name.</p>
+<h3 id="cached-prompt-tokens">Cached prompt tokens<a class="headerlink" href="#cached-prompt-tokens" title="Permanent link">&para;</a></h3>
+<p>Providers report cached input in two ways, and the SDK prices both so that no token is billed twice:</p>
+<table>
+<thead>
+<tr>
+<th>The provider's input count</th>
+<th>Who</th>
+<th>How it is priced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Includes the cached tokens</td>
+<td>OpenAI (chat and Responses), Meta, Databricks, Baseten, Gemini, vLLM, CrewAI</td>
+<td>cached tokens at the cache-read price, the rest of the prompt at the input price</td>
+</tr>
+<tr>
+<td>Leaves the cached tokens out</td>
+<td>Anthropic, CometAPI's Anthropic-style route</td>
+<td>the input count at the input price, plus cache reads and writes at their own prices</td>
+</tr>
+</tbody>
+</table>
+<p>A model with no cache-read price in the table has its cached tokens billed as ordinary input.
+<code>gen_ai.usage.prompt_tokens</code> on the span is always the provider's own input count;
+<code>gen_ai.usage.cost.prompt</code> covers only the part not billed under <code>gen_ai.usage.cost.cache_read</code>
+or <code>gen_ai.usage.cost.cache_write</code>.</p>
+<p>Before 1.49.1 the first group was overstated: the whole prompt was billed at the input price and
+the cached tokens were added again. Costs recorded by earlier versions for cache-hitting calls on
+those providers are too high and are not corrected after the fact.</p>
+<p>If you call <code>CostCalculator</code> yourself with usage whose <code>prompt_tokens</code> leaves the cache out, set
+<code>usage["prompt_tokens_excludes_cache"] = True</code>.</p>
 <h3 id="a-host-that-charges-its-own-price">A host that charges its own price<a class="headerlink" href="#a-host-that-charges-its-own-price" title="Permanent link">&para;</a></h3>
 <p>The same open model is sold by several hosts at different prices, and a bare model name cannot
 say which host served the call. A row keyed by the model name holds the model maker's rate.
