@@ -138,6 +138,8 @@ databricks = ["openai>=1.0.0", "databricks-sdk>=0.49.0", "mlflow-skinny>=2.0.0"]
 openrouter = ["openai>=1.0.0"]  # OpenRouter uses the OpenAI client SDK
 # Meta API (Muse, OpenAI-compatible) and the Llama API (its own client)
 meta = ["openai>=1.0.0", "llama-api-client>=0.6.0"]
+# Baseten Model APIs and dedicated deployments use the OpenAI client SDK
+baseten = ["openai>=1.0.0"]
 cometapi = ["openai>=1.0.0", "anthropic>=0.18.0"]  # CometAPI works via OpenAI or Anthropic SDKs
 anthropic = ["anthropic>=0.18.0"]
 google = ["google-generativeai>=0.3.0"]

@@ -3106,7 +3106,12 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
                 self._set_modality_token_attributes(span, usage)
 
                 # Calculate and record cost if enabled and applicable
-                if self.config and self.config.enable_cost_tracking:
+                _cost_on = bool(self.config and self.config.enable_cost_tracking)
+                if _cost_on and not self._token_cost_applies(span):
+                    # Not billed by the token (see _token_cost_applies): tokens are
+                    # recorded above, no cost is, and the span says why.
+                    span.set_attribute("gen_ai.usage.cost.pricing_source", "unpriced")
+                elif _cost_on:
                     try:
                         model = _sattrs.get("gen_ai.request.model", "unknown")
                         # Assuming 'chat' as a default call_type for generic base instrumentor tests.
@@ -4728,7 +4733,10 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
                         span.set_attribute("gen_ai.usage.total_tokens", int(total_tokens))
 
                     # Calculate and record cost if enabled
-                    if self.config and self.config.enable_cost_tracking:
+                    _cost_on = bool(self.config and self.config.enable_cost_tracking)
+                    if _cost_on and not self._token_cost_applies(span):
+                        span.set_attribute("gen_ai.usage.cost.pricing_source", "unpriced")
+                    elif _cost_on:
                         try:
                             # Get call_type from span attributes or default to "chat"
                             call_type = (getattr(span, "attributes", None) or {}).get(
@@ -5049,6 +5057,16 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
                 "gen_ai.degraded.recoverable": bool(recoverable),
             },
         )
+
+    def _token_cost_applies(self, span) -> bool:
+        """Whether a per-token price can describe what this call cost.
+
+        False for an endpoint that is not billed by the token, such as a dedicated
+        deployment billed for the time it runs. Its tokens are still recorded, but
+        pricing them from the table would report a spend nobody is charged, so the
+        span gets no cost and ``gen_ai.usage.cost.pricing_source = "unpriced"``.
+        """
+        return True
 
     @abstractmethod
     def _extract_usage(self, result) -> Optional[Dict[str, int]]:

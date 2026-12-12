@@ -81,6 +81,7 @@ PROVIDER_DISPLAY_NAMES = {
     "openai": "OpenAI",
     "openrouter": "OpenRouter",
     "meta": "Meta",
+    "baseten": "Baseten",
     "replicate": "Replicate",
     "sambanova": "SambaNova",
     "sarvamai": "Sarvam AI",

@@ -10530,6 +10530,119 @@
       "reasoningPrice": 0.0006,
       "cacheReadPrice": 3e-06,
       "note": "DeepSeek-V4.1-Flash-1017 (released 2026-10-17), served as deepseek-flash at the same price: input $0.15/1M, output $0.6/1M, cache read $0.003/1M (off-peak; peak hours bill double). First-party DeepSeek pricing is used for reseller ids, as for deepseek-v4.1-flash. Source: api-docs.deepseek.com/updates"
+    },
+    "baseten/reflection/Beam-1.0": {
+      "promptPrice": 0.0004,
+      "completionPrice": 0.0012,
+      "cacheReadPrice": 4e-05,
+      "note": "Baseten Model APIs price for Beam: input $0.4/1M, output $1.2/1M, cached input $0.04/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/meta-models/muse-spark-open": {
+      "promptPrice": 0.00125,
+      "completionPrice": 0.00425,
+      "cacheReadPrice": 0.00015,
+      "note": "Baseten Model APIs price for Muse Spark Open: input $1.25/1M, output $4.25/1M, cached input $0.15/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.4": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00018,
+      "note": "Baseten Model APIs price for GLM-5.4: input $1.4/1M, output $4.4/1M, cached input $0.18/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.3-Fast": {
+      "promptPrice": 0.0021,
+      "completionPrice": 0.0066,
+      "cacheReadPrice": 0.00021,
+      "note": "Baseten Model APIs price for GLM-5.3 Fast: input $2.1/1M, output $6.6/1M, cached input $0.21/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.3": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00014,
+      "note": "Baseten Model APIs price for GLM-5.3: input $1.4/1M, output $4.4/1M, cached input $0.14/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.3-Flash": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 3e-05,
+      "note": "Baseten Model APIs price for GLM-5.3-Flash: input $0.15/1M, output $0.5/1M, cached input $0.03/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.2-Fast": {
+      "promptPrice": 0.0021,
+      "completionPrice": 0.0066,
+      "cacheReadPrice": 0.00021,
+      "note": "Baseten Model APIs price for GLM-5.2 Fast: input $2.1/1M, output $6.6/1M, cached input $0.21/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/zai-org/GLM-5.2": {
+      "promptPrice": 0.0014,
+      "completionPrice": 0.0044,
+      "cacheReadPrice": 0.00014,
+      "note": "Baseten Model APIs price for GLM-5.2: input $1.4/1M, output $4.4/1M, cached input $0.14/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4-Pro-0813": {
+      "promptPrice": 0.00132,
+      "completionPrice": 0.00396,
+      "cacheReadPrice": 0.000132,
+      "note": "Baseten Model APIs price for DeepSeek V4 Pro 0813: input $1.32/1M, output $3.96/1M, cached input $0.132/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4-Flash-0731": {
+      "promptPrice": 0.00013,
+      "completionPrice": 0.00026,
+      "cacheReadPrice": 2.8e-05,
+      "note": "Baseten Model APIs price for DeepSeek-V4-Flash-0731: input $0.13/1M, output $0.26/1M, cached input $0.028/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash": {
+      "promptPrice": 0.0003,
+      "completionPrice": 0.0012,
+      "cacheReadPrice": 7e-06,
+      "note": "Baseten Model APIs price for DeepSeek V4.1 Flash: input $0.3/1M, output $1.2/1M, cached input $0.007/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-Fast": {
+      "promptPrice": 0.0006,
+      "completionPrice": 0.0024,
+      "cacheReadPrice": 1.4e-05,
+      "note": "Baseten Model APIs price for DeepSeek V4.1 Flash Fast: input $0.6/1M, output $2.4/1M, cached input $0.014/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+      "promptPrice": 0.0003,
+      "completionPrice": 0.0012,
+      "cacheReadPrice": 7e-06,
+      "note": "Baseten Model APIs price for DeepSeek V4.1 Flash 1017: input $0.3/1M, output $1.2/1M, cached input $0.007/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-1017-Fast": {
+      "promptPrice": 0.0006,
+      "completionPrice": 0.0024,
+      "cacheReadPrice": 1.4e-05,
+      "note": "Baseten Model APIs price for DeepSeek V4.1 Flash 1017 Fast: input $0.6/1M, output $2.4/1M, cached input $0.014/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/moonshotai/Kimi-K3.1-Pro": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0002,
+      "note": "Baseten Model APIs price for Kimi K3.1 Pro: input $2/1M, output $10/1M, cached input $0.2/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/moonshotai/Kimi-K3": {
+      "promptPrice": 0.003,
+      "completionPrice": 0.015,
+      "cacheReadPrice": 0.0003,
+      "note": "Baseten Model APIs price for Kimi K3: input $3/1M, output $15/1M, cached input $0.3/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B": {
+      "promptPrice": 0.0002,
+      "completionPrice": 0.0005,
+      "cacheReadPrice": 4e-05,
+      "note": "Baseten Model APIs price for Nemotron 3.5 Super VL: input $0.2/1M, output $0.5/1M, cached input $0.04/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+      "promptPrice": 0.0006,
+      "completionPrice": 0.0024,
+      "cacheReadPrice": 0.00012,
+      "note": "Baseten Model APIs price for NVIDIA Nemotron 3 Ultra: input $0.6/1M, output $2.4/1M, cached input $0.12/1M (cached tokens are inside prompt_tokens). Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
+    },
+    "baseten/openai/gpt-oss-120b": {
+      "promptPrice": 0.0001,
+      "completionPrice": 0.0005,
+      "note": "Baseten Model APIs price for GPT OSS 120B: input $0.1/1M, output $0.5/1M; no cached-input price published. Used only for calls to a Baseten host. Model id matched to the pricing page's display name. Source: baseten.co/pricing, read 2026-12-12"
     }
   },
   "speech_to_text": {
@@ -10802,6 +10915,25 @@
     "assemblyai/nano": "2026-08-13",
     "assemblyai/universal-2": "2026-08-13",
     "assemblyai/universal-3-pro": "2026-08-13",
+    "baseten/reflection/Beam-1.0": "2026-12-12",
+    "baseten/meta-models/muse-spark-open": "2026-12-12",
+    "baseten/zai-org/GLM-5.4": "2026-12-12",
+    "baseten/zai-org/GLM-5.3-Fast": "2026-12-12",
+    "baseten/zai-org/GLM-5.3": "2026-12-12",
+    "baseten/zai-org/GLM-5.3-Flash": "2026-12-12",
+    "baseten/zai-org/GLM-5.2-Fast": "2026-12-12",
+    "baseten/zai-org/GLM-5.2": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4-Pro-0813": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4-Flash-0731": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-Fast": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-1017": "2026-12-12",
+    "baseten/deepseek-ai/DeepSeek-V4.1-Flash-1017-Fast": "2026-12-12",
+    "baseten/moonshotai/Kimi-K3.1-Pro": "2026-12-12",
+    "baseten/moonshotai/Kimi-K3": "2026-12-12",
+    "baseten/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B": "2026-12-12",
+    "baseten/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": "2026-12-12",
+    "baseten/openai/gpt-oss-120b": "2026-12-12",
     "best": "2026-08-13",
     "deepgram/aura-2": "2026-08-13",
     "deepgram/aura-arcas-en": "2026-08-13",

@@ -139,33 +139,6 @@ class MetaInstrumentor(OpenAIInstrumentor):
                 raise
 
     @staticmethod
-    def _wrap_inits(wrapt, module, classes, marker, accept) -> None:
-        """Wrap each class's ``__init__`` once, instrumenting accepted instances."""
-        if getattr(module, marker, False) is True:
-            return
-        for class_name, wrap_instance in classes:
-            cls = getattr(module, class_name, None)
-            if cls is None:
-                continue
-
-            def wrapped_init(
-                wrapped, instance, args, kwargs, _wrap=wrap_instance, _name=class_name
-            ):
-                result = wrapped(*args, **kwargs)
-                try:
-                    if accept(instance):
-                        _wrap(instance)
-                except Exception as e:  # noqa: BLE001 - telemetry must never break the client
-                    logger.debug("Could not instrument %s client: %s", _name, e)
-                return result
-
-            cls.__init__ = wrapt.FunctionWrapper(cls.__init__, wrapped_init)
-        try:
-            setattr(module, marker, True)
-        except Exception:  # noqa: BLE001
-            pass
-
-    @staticmethod
     def is_meta_client(client: Any) -> bool:
         """Whether an ``openai`` client points at a Meta host (the same rule as the claim)."""
         return find_base_url_claim(getattr(client, "base_url", None)) == _CLAIM_NAME

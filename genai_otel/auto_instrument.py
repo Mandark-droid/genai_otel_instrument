@@ -101,6 +101,7 @@ try:
         OpenAIInstrumentor,
         OpenAIAgentsInstrumentor,
         MetaInstrumentor,
+        BasetenInstrumentor,
         OpenRouterInstrumentor,
         PydanticAIInstrumentor,
         VLLMInstrumentor,
@@ -153,6 +154,7 @@ except ImportError:
         OpenAIInstrumentor,
         OpenAIAgentsInstrumentor,
         MetaInstrumentor,
+        BasetenInstrumentor,
         OpenRouterInstrumentor,
         PydanticAIInstrumentor,
         VLLMInstrumentor,
@@ -242,6 +244,7 @@ INSTRUMENTORS = {
     "openai_agents": OpenAIAgentsInstrumentor,  # OpenAI Agents SDK (alias)
     "openrouter": OpenRouterInstrumentor,  # OpenRouter unified API aggregator
     "meta": MetaInstrumentor,  # Meta API (Muse) and Llama API (llama-api-client)
+    "baseten": BasetenInstrumentor,  # Baseten Model APIs and dedicated deployments
     "cometapi": CometAPIInstrumentor,  # CometAPI all-in-one API aggregator (500+ models)
     "anthropic": AnthropicInstrumentor,
     "claude_agent_sdk": None,  # OpenInference Claude Agent SDK integration (lazy)

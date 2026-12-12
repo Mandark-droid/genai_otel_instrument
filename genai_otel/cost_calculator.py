@@ -1179,3 +1179,86 @@ class CostCalculator:
             return {"promptPrice": 0.0008, "completionPrice": 0.0008}
         else:
             return {"promptPrice": 0.0012, "completionPrice": 0.0012}
+
+
+class ProviderPricing:
+    """A view of a :class:`CostCalculator` that prefers one host's own prices.
+
+    The pricing table is keyed by model name, and a model sold by several hosts is
+    priced at the model maker's rate. A host that charges its own rate stores it
+    under ``"<provider>/<model id>"``. This view looks that key up first (exact,
+    case-insensitive) and falls back to the shared lookup when the host has no row
+    for the model, so an unlisted model is priced exactly as it was before.
+
+    ``cached_in_prompt`` is for hosts that report OpenAI-shaped usage, where the
+    cached tokens are already inside ``prompt_tokens``: the cached part is then
+    billed at the cache-read price and only the rest at the input price. It applies
+    only when the row has a cache-read price; without one, cached tokens are billed
+    at the input price like any other prompt token.
+
+    Everything else is delegated to the wrapped calculator.
+    """
+
+    def __init__(
+        self, calculator: "CostCalculator", provider: str, cached_in_prompt: bool = False
+    ) -> None:
+        self._calculator = calculator
+        self._prefix = f"{provider}/"
+        self._cached_in_prompt = cached_in_prompt
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._calculator, name)
+
+    def scoped_model(self, model: Any, call_type: str = "chat") -> Any:
+        """``"<provider>/<model>"`` when the table has that exact row, else ``model``."""
+        if not isinstance(model, str) or not model:
+            return model
+        scoped = f"{self._prefix}{model}"
+        key = self._calculator.resolve_model_key(scoped, call_type)
+        if isinstance(key, str) and key.lower() == scoped.lower():
+            return scoped
+        return model
+
+    def _billable_usage(self, model: Any, usage: Dict[str, Any], call_type: str) -> Dict[str, Any]:
+        if not self._cached_in_prompt or not isinstance(usage, dict):
+            return usage
+        cached = usage.get("cache_read_input_tokens") or 0
+        prompt = usage.get("prompt_tokens") or 0
+        if not isinstance(cached, (int, float)) or not isinstance(prompt, (int, float)):
+            return usage
+        if cached <= 0 or prompt <= 0:
+            return usage
+        key = self._calculator.resolve_model_key(model, call_type)
+        section = self._calculator.pricing_data.get(self._calculator._section_for(call_type))
+        row = section.get(key) if isinstance(section, dict) and key else None
+        if not isinstance(row, dict) or "cacheReadPrice" not in row:
+            return usage
+        billable = dict(usage)
+        billable["prompt_tokens"] = prompt - min(cached, prompt)
+        return billable
+
+    def calculate_cost(self, model: str, usage: Dict[str, Any], call_type: str) -> float:
+        model = self.scoped_model(model, call_type)
+        return self._calculator.calculate_cost(
+            model, self._billable_usage(model, usage, call_type), call_type
+        )
+
+    def calculate_granular_cost(
+        self, model: str, usage: Dict[str, Any], call_type: str
+    ) -> Dict[str, float]:
+        model = self.scoped_model(model, call_type)
+        return self._calculator.calculate_granular_cost(
+            model, self._billable_usage(model, usage, call_type), call_type
+        )
+
+    def pricing_source(self, model: str, call_type: str = "chat") -> str:
+        return self._calculator.pricing_source(self.scoped_model(model, call_type), call_type)
+
+    def price_checked(self, model: str, call_type: str = "chat") -> Optional[str]:
+        return self._calculator.price_checked(self.scoped_model(model, call_type), call_type)
+
+    def deprecation(self, model: str, call_type: str = "chat") -> Optional[str]:
+        return self._calculator.deprecation(self.scoped_model(model, call_type), call_type)
+
+    def resolve_model_key(self, model: str, call_type: str = "chat") -> Optional[str]:
+        return self._calculator.resolve_model_key(self.scoped_model(model, call_type), call_type)

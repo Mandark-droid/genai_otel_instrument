@@ -1,6 +1,6 @@
 # LLM Providers
 
-TraceVerde auto-instruments 29 LLM providers. No code changes are needed - just install the provider SDK and TraceVerde handles the rest.
+TraceVerde auto-instruments 30 LLM providers. No code changes are needed - just install the provider SDK and TraceVerde handles the rest.
 
 The table below is the complete list, and `tests/test_docs_provider_coverage.py` asserts
 it stays in step with the `INSTRUMENTORS` registry, so a provider cannot be added in code
@@ -13,6 +13,7 @@ without appearing here.
 | OpenAI | GPT-4o, GPT-4 Turbo, GPT-5.2, o1/o3, embeddings, Responses API (50+) | `[openai]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/openai/example.py) |
 | OpenRouter | All models via OpenAI-compatible API | `[openrouter]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/openrouter/example.py) |
 | Meta | Muse models on the Meta API (`api.meta.ai`, through the `openai` client) and Llama models on the Llama API (`llama-api-client`, or `openai` on `api.llama.com/compat/v1`) | `[meta]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/meta/example.py) |
+| Baseten | Open models on Baseten's Model APIs (`inference.baseten.co`) and your own dedicated deployments (`model-<id>.api.baseten.co`), through the `openai` client | `[baseten]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/baseten/example.py) |
 | CometAPI | 500+ models via OpenAI- or Anthropic-compatible API | `[cometapi]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/comet_api.py) |
 | Databricks | Model Serving and Foundation Model APIs, native SDK queries, and MLflow deployment clients (including streaming) | `[databricks]` | [examples](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/databricks) |
 | Anthropic | Claude Sonnet 4.6, Claude 3.5/3 series (15+) | `[anthropic]` | [example](https://github.com/Mandark-droid/genai_otel_instrument/tree/main/examples/anthropic/example.py) |
@@ -75,6 +76,56 @@ API are priced from the table's Llama rows, which are other hosts' rates.
 optional HTTP instrumentation (`GENAI_ENABLE_HTTP_INSTRUMENTATION=true`, off by default)
 records only a generic `api.call.post` span for `httpx` (method, URL, status, duration: no
 model, tokens or cost) and never wraps `requests`. Call Meta through the `openai` client.
+
+## Baseten (Model APIs and dedicated deployments)
+
+```bash
+pip install "genai-otel-instrument[baseten]"
+```
+
+Baseten's two OpenAI-compatible services are traced as `gen_ai.system = "baseten"`, with
+spans named `baseten.chat.completion`:
+
+- **Model APIs** (`https://inference.baseten.co/v1`, hosted open models billed by the
+  token): call it with the `openai` client,
+  `OpenAI(base_url="https://inference.baseten.co/v1", api_key=os.environ["BASETEN_API_KEY"])`.
+  Chat completions, streaming, tool calls, and the sync and async clients are traced. Pass
+  `stream_options={"include_usage": True}` on a stream, or Baseten sends no token counts
+  and the span has none. Reasoning models count their reasoning inside
+  `completion_tokens`; `gen_ai.usage.reasoning.output_tokens` records it on non-streamed
+  calls.
+- **Dedicated deployments**
+  (`https://model-<id>.api.baseten.co/environments/production/sync/v1`, and the
+  `/deployment/<id>/sync/v1` and named-environment forms): the same client and the same
+  spans, including embeddings.
+
+A client on either host is claimed from the generic OpenAI instrumentor, so a call gives
+one span, labelled `baseten`, not a second `openai` one.
+
+**Cost.** A Model API call is priced at Baseten's own published rate, from pricing-table
+rows named `baseten/<model id>` (19 models, read from baseten.co/pricing on 2026-12-12).
+Baseten's rate is often not the model maker's: GLM-5.3-Flash is $0.15 / $0.50 per 1M on
+Baseten and $0.075 / $0.25 from Z.ai. Cached prompt tokens, which Baseten counts inside
+`prompt_tokens`, are billed once, at the cached rate. A model with no `baseten/` row falls
+back to the shared row for that model name, which may be another host's rate; a model the
+table does not have records tokens and no cost. To set your own price for a Baseten
+model, name the custom-pricing row `baseten/<model id>`.
+
+A **dedicated deployment is billed for the time it runs, not by the token**, so its spans
+carry token counts, no cost, and `gen_ai.usage.cost.pricing_source = "unpriced"`.
+
+**Not traced as a Baseten model call:**
+
+- Plain HTTP. `urllib` is invisible to the SDK, and the optional HTTP instrumentation
+  (`GENAI_ENABLE_HTTP_INSTRUMENTATION=true`, off by default) records only a generic
+  `api.call.post` span for `httpx` (no model, tokens or cost) and never wraps `requests`.
+  Call Baseten through the `openai` client.
+- A deployment's `/predict` route (your own JSON, not a chat shape) and Baseten's
+  performance client.
+- A Frontier Gateway on a custom domain: the host is not Baseten's, so the client stays
+  with the OpenAI instrumentor and reads `gen_ai.system = "openai"`.
+- Baseten's Anthropic-compatible Messages route through the `anthropic` client: traced by
+  the Anthropic instrumentor, as `anthropic`.
 
 ## xAI SDK
 

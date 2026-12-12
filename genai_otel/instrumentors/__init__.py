@@ -16,6 +16,7 @@ from .autogen_instrumentor import AutoGenInstrumentor
 from .aws_bedrock_instrumentor import AWSBedrockInstrumentor
 from .azure_ai_inference_instrumentor import AzureAIInferenceInstrumentor
 from .azure_openai_instrumentor import AzureOpenAIInstrumentor
+from .baseten_instrumentor import BasetenInstrumentor
 from .bedrock_agents_instrumentor import BedrockAgentsInstrumentor
 from .cohere_instrumentor import CohereInstrumentor
 from .cometapi_instrumentor import CometAPIInstrumentor
@@ -66,6 +67,7 @@ __all__ = [
     "OpenAIAgentsInstrumentor",
     "OpenRouterInstrumentor",
     "MetaInstrumentor",
+    "BasetenInstrumentor",
     "AnthropicInstrumentor",
     "AntigravityInstrumentor",
     "GoogleADKInstrumentor",
