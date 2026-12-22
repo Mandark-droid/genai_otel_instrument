@@ -9742,6 +9742,242 @@
       "cacheWritePrice": 0.01,
       "note": "Anthropic Claude Opus 5.5 fast mode (research preview, Claude API only) - input $8/1M, output $40/1M, cache read $0.4/1M, cache write $10/1M (2x standard). Gateways expose it under a '-fast' id; on the Claude API the model id is unchanged and the speed is a request parameter, which a model-name lookup cannot see. Source: platform.claude.com/docs/en/about-claude/pricing"
     },
+    "claude-opus-5-6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "claude-opus-5.6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "anthropic.claude-opus-5-6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "anthropic-claude-opus-5-6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "global.anthropic.claude-opus-5-6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "global-anthropic-claude-opus-5-6": {
+      "promptPrice": 0.004,
+      "completionPrice": 0.02,
+      "cacheReadPrice": 0.0002,
+      "cacheWritePrice": 0.005,
+      "note": "Anthropic Claude Opus 5.6 (released 2026-12-21) - input $4/1M, output $20/1M, cache read $0.20/1M (0.05x input), 5m cache write $5/1M (the 1h write is $8/1M), the same rates as Opus 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/opus-5-6/overview, checked 2026-12-22"
+    },
+    "us.anthropic.claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "us-anthropic-claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "eu.anthropic.claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "eu-anthropic-claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "au.anthropic.claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "au-anthropic-claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "jp.anthropic.claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "jp-anthropic-claude-opus-5-6": {
+      "promptPrice": 0.0044,
+      "completionPrice": 0.022,
+      "cacheReadPrice": 0.00022,
+      "cacheWritePrice": 0.0055,
+      "note": "Anthropic Claude Opus 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $4.40/1M, output $22/1M, cache read $0.22/1M, cache write $5.50/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "claude-sonnet-5-6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "claude-sonnet-5.6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "global.anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "global-anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.002,
+      "completionPrice": 0.01,
+      "cacheReadPrice": 0.0001,
+      "cacheWritePrice": 0.0025,
+      "note": "Anthropic Claude Sonnet 5.6 (released 2026-12-21) - input $2/1M, output $10/1M, cache read $0.10/1M (0.05x input), 5m cache write $2.50/1M (the 1h write is $4/1M), the same rates as Sonnet 5.5. Source: platform.claude.com/docs/en/about-claude/pricing and /docs/en/models/sonnet-5-6/overview, checked 2026-12-22"
+    },
+    "us.anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "us-anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "eu.anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "eu-anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "au.anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "au-anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "jp.anthropic.claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "jp-anthropic-claude-sonnet-5-6": {
+      "promptPrice": 0.0022,
+      "completionPrice": 0.011,
+      "cacheReadPrice": 0.00011,
+      "cacheWritePrice": 0.00275,
+      "note": "Anthropic Claude Sonnet 5.6 on a Bedrock/Vertex regional or multi-region endpoint - 10% premium over the global endpoint: input $2.20/1M, output $11/1M, cache read $0.11/1M, cache write $2.75/1M. Source: platform.claude.com/docs/en/about-claude/pricing (regional and multi-region endpoint pricing), checked 2026-12-22"
+    },
+    "claude-opus-5-6-fast": {
+      "promptPrice": 0.008,
+      "completionPrice": 0.04,
+      "cacheReadPrice": 0.0004,
+      "cacheWritePrice": 0.01,
+      "note": "Anthropic Claude Opus 5.6 fast mode - input $8/1M, output $40/1M, cache read $0.40/1M, cache write $10/1M (2x standard). Gateways expose it under a '-fast' id; on the Claude API the model id is unchanged and the speed is a request parameter, which a model-name lookup cannot see. Source: platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-22"
+    },
+    "claude-opus-5.6-fast": {
+      "promptPrice": 0.008,
+      "completionPrice": 0.04,
+      "cacheReadPrice": 0.0004,
+      "cacheWritePrice": 0.01,
+      "note": "Anthropic Claude Opus 5.6 fast mode - input $8/1M, output $40/1M, cache read $0.40/1M, cache write $10/1M (2x standard). Gateways expose it under a '-fast' id; on the Claude API the model id is unchanged and the speed is a request parameter, which a model-name lookup cannot see. Source: platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-22"
+    },
+    "gemini-helium": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0075,
+      "cacheReadPrice": 7.5e-05,
+      "note": "Gemini Helium. input $1.5/1M, output $7.5/1M including thinking tokens, cache read $0.075/1M (implicit caching only; explicit caching is not supported); audio input at the text input price; the same rates as Gemini 4 Hydrogen. Batch and Flex are half price and Priority is 1.8x, which a model-name lookup cannot see. Source: aistudio.google.com/docs/pricing, checked 2026-12-22"
+    },
+    "gemini/gemini-helium": {
+      "promptPrice": 0.0015,
+      "completionPrice": 0.0075,
+      "cacheReadPrice": 7.5e-05,
+      "note": "Gemini Helium. input $1.5/1M, output $7.5/1M including thinking tokens, cache read $0.075/1M (implicit caching only; explicit caching is not supported); audio input at the text input price; the same rates as Gemini 4 Hydrogen. Batch and Flex are half price and Priority is 1.8x, which a model-name lookup cannot see. Source: aistudio.google.com/docs/pricing, checked 2026-12-22"
+    },
+    "deepseek-v4.1-flash-1214": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0006,
+      "reasoningPrice": 0.0006,
+      "cacheReadPrice": 3e-06,
+      "note": "DeepSeek-V4.1-Flash-1214, served as deepseek-flash at the same price: input $0.15/1M, output $0.6/1M, cache read $0.003/1M (off-peak; peak hours, 01:00-04:00 and 06:00-10:00 UTC Monday to Friday, bill double). First-party DeepSeek pricing is used for reseller ids, as for deepseek-v4.1-flash. Source: api-docs.deepseek.com/quick_start/pricing, checked 2026-12-22"
+    },
+    "deepseek-v4-1-flash-1214": {
+      "promptPrice": 0.00015,
+      "completionPrice": 0.0006,
+      "reasoningPrice": 0.0006,
+      "cacheReadPrice": 3e-06,
+      "note": "DeepSeek-V4.1-Flash-1214, served as deepseek-flash at the same price: input $0.15/1M, output $0.6/1M, cache read $0.003/1M (off-peak; peak hours, 01:00-04:00 and 06:00-10:00 UTC Monday to Friday, bill double). First-party DeepSeek pricing is used for reseller ids, as for deepseek-v4.1-flash. Source: api-docs.deepseek.com/quick_start/pricing, checked 2026-12-22"
+    },
     "gpt-6.1-terra": {
       "promptPrice": 0.001,
       "completionPrice": 0.005,
@@ -11064,6 +11300,40 @@
     "gpt-6-2-astra": "2026-11-18",
     "gpt-6.2-sol": "2026-11-18",
     "gpt-6-2-sol": "2026-11-18",
+    "claude-opus-5-6": "2026-12-22",
+    "claude-opus-5.6": "2026-12-22",
+    "anthropic.claude-opus-5-6": "2026-12-22",
+    "anthropic-claude-opus-5-6": "2026-12-22",
+    "global.anthropic.claude-opus-5-6": "2026-12-22",
+    "global-anthropic-claude-opus-5-6": "2026-12-22",
+    "us.anthropic.claude-opus-5-6": "2026-12-22",
+    "us-anthropic-claude-opus-5-6": "2026-12-22",
+    "eu.anthropic.claude-opus-5-6": "2026-12-22",
+    "eu-anthropic-claude-opus-5-6": "2026-12-22",
+    "au.anthropic.claude-opus-5-6": "2026-12-22",
+    "au-anthropic-claude-opus-5-6": "2026-12-22",
+    "jp.anthropic.claude-opus-5-6": "2026-12-22",
+    "jp-anthropic-claude-opus-5-6": "2026-12-22",
+    "claude-sonnet-5-6": "2026-12-22",
+    "claude-sonnet-5.6": "2026-12-22",
+    "anthropic.claude-sonnet-5-6": "2026-12-22",
+    "anthropic-claude-sonnet-5-6": "2026-12-22",
+    "global.anthropic.claude-sonnet-5-6": "2026-12-22",
+    "global-anthropic-claude-sonnet-5-6": "2026-12-22",
+    "us.anthropic.claude-sonnet-5-6": "2026-12-22",
+    "us-anthropic-claude-sonnet-5-6": "2026-12-22",
+    "eu.anthropic.claude-sonnet-5-6": "2026-12-22",
+    "eu-anthropic-claude-sonnet-5-6": "2026-12-22",
+    "au.anthropic.claude-sonnet-5-6": "2026-12-22",
+    "au-anthropic-claude-sonnet-5-6": "2026-12-22",
+    "jp.anthropic.claude-sonnet-5-6": "2026-12-22",
+    "jp-anthropic-claude-sonnet-5-6": "2026-12-22",
+    "claude-opus-5-6-fast": "2026-12-22",
+    "claude-opus-5.6-fast": "2026-12-22",
+    "gemini-helium": "2026-12-22",
+    "gemini/gemini-helium": "2026-12-22",
+    "deepseek-v4.1-flash-1214": "2026-12-22",
+    "deepseek-v4-1-flash-1214": "2026-12-22",
     "gpt-6.3-astra": "2026-12-12",
     "gpt-6-3-astra": "2026-12-12",
     "openai.gpt-6.1-sol": "2026-10-03",

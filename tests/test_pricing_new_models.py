@@ -1174,6 +1174,82 @@ def test_gpt_6_3_siblings_the_vendor_has_not_listed_stay_unpriced(calc, name):
     assert costs["total"] == 0
 
 
+# --- Claude Opus 5.6 and Sonnet 5.6 (released 2026-12-21), Gemini Helium,
+# DeepSeek-V4.1-Flash-1214 ---------------------------------------------------
+# platform.claude.com pricing and model pages, aistudio.google.com/docs/pricing
+# and api-docs.deepseek.com/quick_start/pricing, all checked 2026-12-22.
+# Opus 5.6 and Sonnet 5.6 keep the 5.5 rates; Helium keeps Gemini 4 Hydrogen's;
+# Flash 1214 keeps the Flash price. A "5.6" name must never fall back to a 5 or
+# 5.5 row, and the 5.5 rows must not move.
+DECEMBER_2026_MODELS = [
+    ("claude-opus-5-6", 0.004, 0.02, 0.0002, 0.005),
+    ("claude-opus-5.6", 0.004, 0.02, 0.0002, 0.005),
+    ("global.anthropic.claude-opus-5-6", 0.004, 0.02, 0.0002, 0.005),
+    ("anthropic.claude-opus-5-6", 0.004, 0.02, 0.0002, 0.005),
+    ("us.anthropic.claude-opus-5-6", 0.0044, 0.022, 0.00022, 0.0055),
+    ("eu-anthropic-claude-opus-5-6", 0.0044, 0.022, 0.00022, 0.0055),
+    ("claude-opus-5-6-fast", 0.008, 0.04, 0.0004, 0.01),
+    ("claude-sonnet-5-6", 0.002, 0.01, 0.0001, 0.0025),
+    ("claude-sonnet-5.6", 0.002, 0.01, 0.0001, 0.0025),
+    ("global.anthropic.claude-sonnet-5-6", 0.002, 0.01, 0.0001, 0.0025),
+    ("jp.anthropic.claude-sonnet-5-6", 0.0022, 0.011, 0.00011, 0.00275),
+    ("claude-opus-5-5", 0.004, 0.02, 0.0002, 0.005),
+    ("claude-sonnet-5-5", 0.002, 0.01, 0.0001, 0.0025),
+    ("claude-opus-5", 0.005, 0.025, 0.0005, 0.00625),
+]
+
+
+@pytest.mark.parametrize(
+    "model,prompt_price,completion_price,cache_read,cache_write", DECEMBER_2026_MODELS
+)
+def test_claude_5_6_priced(calc, model, prompt_price, completion_price, cache_read, cache_write):
+    usage = {
+        "prompt_tokens": 1000,
+        "completion_tokens": 1000,
+        "cache_read_input_tokens": 1000,
+        "cache_creation_input_tokens": 1000,
+    }
+    costs = calc.calculate_granular_cost(model, usage, "chat")
+    assert costs["completion"] == pytest.approx(completion_price)
+    assert costs["cache_read"] == pytest.approx(cache_read)
+    assert costs["cache_write"] == pytest.approx(cache_write)
+    plain = calc.calculate_granular_cost(
+        model, {"prompt_tokens": 1000, "completion_tokens": 0}, "chat"
+    )
+    assert plain["prompt"] == pytest.approx(prompt_price)
+
+
+@pytest.mark.parametrize(
+    "model,prompt_price,completion_price,cache_read",
+    [
+        ("gemini-helium", 0.0015, 0.0075, 0.000075),
+        ("gemini/gemini-helium", 0.0015, 0.0075, 0.000075),
+        ("deepseek-v4.1-flash-1214", 0.00015, 0.0006, 0.000003),
+        ("deepseek-v4-1-flash-1214", 0.00015, 0.0006, 0.000003),
+        ("deepseek-flash", 0.00015, 0.0006, 0.000003),
+    ],
+)
+def test_helium_and_flash_1214_priced(calc, model, prompt_price, completion_price, cache_read):
+    plain = calc.calculate_granular_cost(
+        model, {"prompt_tokens": 1000, "completion_tokens": 1000}, "chat"
+    )
+    assert plain["prompt"] == pytest.approx(prompt_price)
+    assert plain["completion"] == pytest.approx(completion_price)
+    entry = calc.pricing_data["chat"][calc._normalize_model_name(model, "chat")]
+    assert entry["cacheReadPrice"] == pytest.approx(cache_read)
+
+
+@pytest.mark.parametrize(
+    "requested,expected_key",
+    [
+        ("anthropic/claude-opus-5-6", "claude-opus-5-6"),
+        ("DeepSeek-V4.1-Flash-1214", "deepseek-v4.1-flash-1214"),
+    ],
+)
+def test_december_2026_names_route_to_their_own_rows(calc, requested, expected_key):
+    assert calc._normalize_model_name(requested, "chat") == expected_key
+
+
 # --- November 2026 sweep -------------------------------------------------------
 # New releases since the Oct 3 sweep, and existing ids that billed the wrong
 # price. Vendor pricing pages are the source; models.dev only found the models.

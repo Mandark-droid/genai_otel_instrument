@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.3] - 2026-12-22
+
+Pricing only: Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium and DeepSeek-V4.1-Flash-1214.
+
+### Added
+- **Claude Opus 5.6 and Claude Sonnet 5.6 pricing** (Anthropic, released 2026-12-21), at the 5.5 rates. Opus 5.6:
+  input $4, output $20, cache read $0.20, 5-minute cache write $5 per 1M tokens. Sonnet 5.6: input $2, output $10,
+  cache read $0.10, 5-minute cache write $2.50. Each under the Claude API id (`claude-opus-5-6`, dotted
+  `claude-opus-5.6`), the Bedrock ids (`anthropic.`, `global.anthropic.` and their dashed forms) and the
+  regional and multi-region ids (`us`, `eu`, `au`, `jp`) at Anthropic's 10% premium; Opus 5.6 fast mode
+  (`claude-opus-5-6-fast`) at $8 / $40, cache read $0.40, cache write $10. Until this release a 5.6 call was
+  recorded with no cost: the lookup rule does not bill a new version at an older version's price.
+  Source: platform.claude.com/docs/en/about-claude/pricing and the model pages, checked 2026-12-22.
+- **Gemini Helium pricing** (`gemini-helium`, `gemini/gemini-helium`): input $1.50, output $7.50 including
+  thinking tokens, cache read $0.075 per 1M tokens (implicit caching only), the same as Gemini 4 Hydrogen.
+  Batch, Flex and Priority tiers are not modelled. Source: aistudio.google.com/docs/pricing, checked 2026-12-22.
+- **DeepSeek-V4.1-Flash-1214** (`deepseek-v4.1-flash-1214`, dashed `deepseek-v4-1-flash-1214`), the model now
+  served as `deepseek-flash`, at the Flash price: input $0.15, output $0.60, cache read $0.003 per 1M tokens
+  (off-peak; peak hours bill double, which the flat schema does not model). `deepseek-flash` itself was already
+  priced and does not change. Source: api-docs.deepseek.com/quick_start/pricing, checked 2026-12-22.
+
 ## [1.49.2] - 2026-12-12
 
 Pricing only: GPT-6.3 Astra.
