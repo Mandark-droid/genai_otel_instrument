@@ -19,6 +19,7 @@ from opentelemetry.trace import Status, StatusCode
 from ..config import OTelConfig
 from ..media.speech import audio_mime, audio_part, decode_base64_audio, read_audio, text_part
 from .base import BaseInstrumentor
+from .message_content import MessageContentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +83,7 @@ def _safe_kwarg(kwargs, key, default=None):
     return value
 
 
-class SarvamAIInstrumentor(BaseInstrumentor):
+class SarvamAIInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for Sarvam AI SDK (sarvamai package)."""
 
     # Content keys: dropped with content capture off (BaseInstrumentor.CONTENT_ATTRIBUTES).
@@ -365,7 +366,7 @@ class SarvamAIInstrumentor(BaseInstrumentor):
                         handed_to_stream = True
                         return value
 
-                    instrumentor._record_result_metrics(span, result, start_time)
+                    instrumentor._record_result_metrics(span, result, start_time, kwargs)
 
                     response_attrs = instrumentor._extract_response_attributes(result)
                     for key, value in response_attrs.items():

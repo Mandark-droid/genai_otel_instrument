@@ -672,7 +672,10 @@ def test_tool_call_answer_sets_no_empty_content_attribute(claims, spans, caplog)
     span = exporter.get_finished_spans()[0]
     completion = [e for e in span.events if e.name == "gen_ai.completion.0"]
     assert len(completion) == 1
-    assert dict(completion[0].attributes) == {"gen_ai.completion.role": "assistant"}
+    attributes = dict(completion[0].attributes)
+    assert "gen_ai.completion.content" not in attributes
+    assert attributes["gen_ai.completion.role"] == "assistant"
+    assert '"name": "' in attributes["gen_ai.completion.tool_calls"]
 
 
 def test_live_unknown_model_error_body_is_a_plain_string(claims, spans):

@@ -6,6 +6,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-31
+
+The whole conversation of a model call is recorded, not parts of it. All of this applies only with content capture on.
+
+### Added
+- **Tool calls and tool results of the history** on the `gen_ai.prompt.{n}` events: `tool_calls` (JSON list of id, name,
+  arguments), `tool_call_id` and `name`. The answer's own calls are on `gen_ai.completion.{n}` as `tool_calls`.
+- **Reasoning** that a provider returns apart from the answer, as `gen_ai.prompt.reasoning` /
+  `gen_ai.completion.reasoning`: `reasoning_content` and `reasoning` (DeepSeek, vLLM, Groq, OpenRouter), Anthropic
+  thinking, Mistral thinking parts, Ollama `thinking`, Responses summaries, Bedrock `reasoningContent`.
+- **The text of streamed answers**, with their tool calls and reasoning, for sync and async clients, also when the
+  caller leaves the stream early or it breaks off. `gen_ai.response` is set on these spans, so the evaluation
+  detectors now see streamed answers too. A stream holds at most `GENAI_CONTENT_MAX_LENGTH` characters of each text.
+- **Every message for Azure AI Inference, Groq, Mistral, SambaNova, Sarvam and Bedrock** (Converse and InvokeModel).
+  They recorded the first message only.
+- Anthropic's `system` prompt, as the first message.
+
+### Fixed
+- **A message passed as an object was skipped**, which is what `messages.append(response.choices[0].message)` does. The
+  numbering had a hole, and a reader that stops there showed the system prompt and the answer only.
+- `AsyncOpenAI` calls recorded every prompt and completion event twice.
+- An Anthropic answer that opened with a thinking block had no `gen_ai.response`, and content blocks were recorded as
+  Python text (`[{'type': 'text', ...}]`), image bytes included. They are read now, and an image is `[image]`.
+- Tool calls and tool results in a Responses `input` were recorded as empty user messages.
+
+### Changed
+- The text blocks of one Anthropic answer are one completion event instead of one per block.
+
 ## [1.49.3] - 2026-12-22
 
 Pricing only: Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium and DeepSeek-V4.1-Flash-1214.

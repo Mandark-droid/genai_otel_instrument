@@ -34,7 +34,7 @@ from typing import Any, Dict, Optional
 
 from ..config import OTelConfig
 from .base import find_base_url_claim, register_base_url_claim
-from .openai_instrumentor import OpenAIInstrumentor, _cap_content
+from .openai_instrumentor import OpenAIInstrumentor
 
 logger = logging.getLogger(__name__)
 
@@ -55,20 +55,6 @@ def _get(obj: Any, name: str, default: Any = None) -> Any:
     if isinstance(obj, dict):
         return obj.get(name, default)
     return getattr(obj, name, default)
-
-
-def _content_text(content: Any) -> Optional[str]:
-    """Text of a Llama API message content: a string, a text item, or a list of items."""
-    if content is None:
-        return None
-    if isinstance(content, str):
-        return content
-    if isinstance(content, (list, tuple)):
-        parts = [_content_text(item) for item in content]
-        texts = [p for p in parts if p]
-        return "".join(texts) if texts else None
-    text = _get(content, "text")
-    return text if isinstance(text, str) else None
 
 
 class MetaInstrumentor(OpenAIInstrumentor):
@@ -259,32 +245,3 @@ class MetaInstrumentor(OpenAIInstrumentor):
         if self._is_llama_response(result):
             return _get(_get(result, "completion_message"), "stop_reason")
         return super()._extract_finish_reason(result)
-
-    def _add_content_events(self, span, result, request_kwargs: dict):
-        if not self._is_llama_response(result):
-            super()._add_content_events(span, result, request_kwargs)
-            return
-        config = getattr(self, "config", None)
-        for idx, message in enumerate(request_kwargs.get("messages") or []):
-            if isinstance(message, dict):
-                span.add_event(
-                    f"gen_ai.prompt.{idx}",
-                    attributes={
-                        "gen_ai.prompt.role": message.get("role", "unknown"),
-                        "gen_ai.prompt.content": _cap_content(
-                            config, _content_text(message.get("content")) or ""
-                        ),
-                    },
-                )
-        text = _content_text(_get(_get(result, "completion_message"), "content"))
-        if text is not None:
-            text = _cap_content(config, text)
-            span.add_event(
-                "gen_ai.completion.0",
-                attributes={
-                    "gen_ai.completion.role": "assistant",
-                    "gen_ai.completion.content": text,
-                },
-            )
-            if text:
-                span.set_attribute("gen_ai.response", text)

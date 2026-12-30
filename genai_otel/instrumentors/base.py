@@ -53,6 +53,7 @@ from ..semconv import SemanticConvention as SC
 from ..semconv import genai_semconv_modes, genai_tier_opted_in
 from ..server_metrics import get_server_metrics
 from ._stream_context import drive_async_in_context, drive_in_context
+from .message_content import MessageContentMixin, StreamedAnswer, read_messages, record_answers
 
 
 def _unwrap_api_response(result: Any) -> Any:
@@ -1003,6 +1004,7 @@ class _StreamTiming:
         "tbt_count",
         "tbt_per_chunk",
         "usage_in_events",
+        "answer",
     )
 
     def __init__(self, start_time: float, emit_measurements: bool = True):
@@ -1034,6 +1036,8 @@ class _StreamTiming:
         # accumulator then has to watch for. None until it has looked at the
         # first chunk: a stream does not change kind part-way through.
         self.usage_in_events: Optional[bool] = None
+        # Collects the answer's text; None unless it is recorded.
+        self.answer: Optional[StreamedAnswer] = None
 
 
 def _is_sampled_out(span) -> bool:
@@ -1788,6 +1792,11 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
         if isinstance(msg, dict):
             role = msg.get("role", "user")
             content = str(msg.get("content", ""))
+        elif not isinstance(msg, str) and isinstance(getattr(msg, "content", None), (str, list)):
+            # A message object (the SDKs' own classes), not its repr.
+            first = read_messages([msg])[0]
+            role = first["role"]
+            content = first.get("content", "")
         else:
             role = "user"
             content = str(msg)
@@ -2325,6 +2334,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
                                     handed_to_stream = True
                                     if self.request_counter:
                                         self.request_counter.add(1, {"operation": span.name})
+                                    self._record_stream_prompts(span, kwargs)
                                     return self._wrap_async_streaming_response(
                                         actual_result,
                                         span,
@@ -4274,6 +4284,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
             return stream
 
         timing = _StreamTiming(start_time, emit_measurements)
+        timing.answer = self._streamed_answer(emit_measurements)
         return _MeasuredStream(
             stream,
             self._measured_chunks(stream, span, timing, model),
@@ -4336,6 +4347,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
             return stream
 
         timing = _StreamTiming(start_time, emit_measurements)
+        timing.answer = self._streamed_answer(emit_measurements)
         return _MeasuredAsyncStream(
             stream,
             self._measured_chunks_async(stream, span, timing, model),
@@ -4394,6 +4406,49 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
             self._accumulate_stream_usage(timing, chunk)
         except Exception as e:  # noqa: BLE001 - measurement must not break the stream
             logger.debug("Failed to accumulate streamed usage: %s", e)
+
+        if timing.answer is not None:
+            try:
+                timing.answer.add(chunk)
+            except Exception as e:  # noqa: BLE001 - recording must not break the stream
+                logger.debug("Failed to read the text of a streamed chunk: %s", e)
+
+    def _records_messages(self) -> bool:
+        """Whether this instrumentor puts prompts and answers on its spans."""
+        return (
+            isinstance(self, MessageContentMixin)
+            and bool(self.config)
+            and self.config.enable_content_capture is True
+        )
+
+    def _streamed_answer(self, emit_measurements: bool = True) -> Optional[StreamedAnswer]:
+        """What collects a streamed answer, or None when its text is not recorded.
+
+        An outer span whose inner provider span measures the request leaves the text
+        to that span as well.
+        """
+        if emit_measurements and self._records_messages():
+            return StreamedAnswer(self.config)
+        return None
+
+    def _record_stream_prompts(self, span, request_kwargs) -> None:
+        """Record what a streamed call sent. Its answer follows when the stream ends."""
+        if not self._records_messages() or _is_sampled_out(span):
+            return
+        try:
+            self._add_prompt_events(span, request_kwargs or {})
+        except Exception as e:  # noqa: BLE001 - recording must not break the call
+            logger.warning("Failed to record the prompts of a streamed call: %s", e)
+
+    def _record_streamed_answer(self, span, timing: "_StreamTiming") -> None:
+        """Record what arrived of a streamed answer, also when it broke off."""
+        if timing.answer is None:
+            return
+        try:
+            record_answers(span, timing.answer.answers(), self.config)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Failed to record a streamed answer: %s", e)
+        timing.answer = None
 
     def _metrics_profile_full(self) -> bool:
         """Whether the ``full`` metrics profile is on (see ``OTelConfig.metrics_profile``)."""
@@ -4550,6 +4605,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
             return False, None
 
         if emit_measurements:
+            self._record_stream_prompts(span, kwargs)
             # Tell any wrapper further out (litellm around a provider SDK, a
             # framework around either) that this request is already accounted
             # for. Marked when the stream is handed over, not when it ends: the
@@ -4619,6 +4675,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
             self._record_mean_time_between_tokens(span, timing, model)
         except Exception as e:  # noqa: BLE001 - the stream's own error is the one to report
             logger.debug("Failed to record time between tokens: %s", e)
+        self._record_streamed_answer(span, timing)
         self._fail_stream(span, error)
 
     def _fail_stream(self, span, error: Exception) -> None:
@@ -4646,6 +4703,7 @@ class BaseInstrumentor(ABC):  # pylint: disable=R0902
         from opentelemetry.trace import Status, StatusCode
 
         duration = time.time() - timing.start_time
+        self._record_streamed_answer(span, timing)
 
         if not timing.emit_measurements:
             # An inner provider span recorded this request. This span exists to

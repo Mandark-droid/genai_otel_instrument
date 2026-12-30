@@ -31,6 +31,7 @@ from .decision import (
     openai_questions,
     provider_for_base_url,
 )
+from .message_content import MessageContentMixin, read_messages, record_prompts
 from .openai_audio import wrap_audio_resources
 
 logger = logging.getLogger(__name__)
@@ -207,7 +208,7 @@ def _with_granite_decisions(owner: BaseInstrumentor, client: Any, original: Any,
     return wrapt.FunctionWrapper(chat_create, dispatch)
 
 
-class OpenAIInstrumentor(BaseInstrumentor):
+class OpenAIInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for OpenAI SDK"""
 
     # Content keys: dropped with content capture off (BaseInstrumentor.CONTENT_ATTRIBUTES).
@@ -676,12 +677,6 @@ class OpenAIInstrumentor(BaseInstrumentor):
                                         e,
                                     )
 
-                        # Content events only with content capture on. This async path
-                        # called them unconditionally, so every AsyncOpenAI application
-                        # put prompts and completions on its spans whatever it was told.
-                        if instrumentor.config and instrumentor.config.enable_content_capture:
-                            instrumentor._add_content_events(span, result, kwargs)
-
                         span.set_status(Status(StatusCode.OK))
                         return result
                     except Exception as e:
@@ -1145,56 +1140,16 @@ class OpenAIInstrumentor(BaseInstrumentor):
             self._add_embedding_content(span, result, request_kwargs, config)
             return
 
-        output_items = self._responses_output_items(result)
-        if output_items is not None:
-            self._add_responses_content(span, result, request_kwargs, config, output_items)
+        super()._add_content_events(span, result, request_kwargs)
+
+    def _add_prompt_events(self, span, request_kwargs: dict) -> None:
+        """Record what was sent: chat ``messages``, or ``instructions`` and ``input`` (Responses)."""
+        if request_kwargs.get("messages") or "input" not in request_kwargs:
+            super()._add_prompt_events(span, request_kwargs)
             return
-
-        # Add prompt content events
-        messages = request_kwargs.get("messages", [])
-        for idx, message in enumerate(messages):
-            if isinstance(message, dict):
-                role = message.get("role", "unknown")
-                content = message.get("content", "")
-                span.add_event(
-                    f"gen_ai.prompt.{idx}",
-                    attributes={
-                        "gen_ai.prompt.role": role,
-                        "gen_ai.prompt.content": _cap_content(config, content),
-                    },
-                )
-
-        # Add completion content events AND attributes (for evaluation processor)
-        if hasattr(result, "choices") and result.choices:
-            response_text = None
-            for idx, choice in enumerate(result.choices):
-                if hasattr(choice, "message") and hasattr(choice.message, "content"):
-                    content = _cap_content(config, choice.message.content)
-                    # Add as event for observability. A tool-call answer has no
-                    # text (content is None): the event is still recorded, without
-                    # a None attribute the SDK would reject with a warning.
-                    event_attributes = {"gen_ai.completion.role": "assistant"}
-                    if content is not None:
-                        event_attributes["gen_ai.completion.content"] = content
-                    span.add_event(f"gen_ai.completion.{idx}", attributes=event_attributes)
-                    # Capture first completion for evaluation
-                    if idx == 0:
-                        response_text = content
-
-            # Set as attribute for evaluation processor
-            if response_text:
-                span.set_attribute("gen_ai.response", response_text)
-
-    def _add_responses_content(self, span, result, request_kwargs: dict, config, output_items):
-        """Attach Responses prompts and completions to a span.
-
-        Prompts come from `input` (normalised onto the message shape) and the
-        completion from the `message` items of `output[]`; `reasoning` and
-        `function_call` items carry no user-visible text and are recorded as
-        attributes elsewhere.
-        """
+        config = getattr(self, "config", None)
         instructions = request_kwargs.get("instructions")
-        if instructions:
+        if isinstance(instructions, str) and instructions:
             span.add_event(
                 "gen_ai.prompt.system",
                 attributes={
@@ -1202,41 +1157,7 @@ class OpenAIInstrumentor(BaseInstrumentor):
                     "gen_ai.prompt.content": _cap_content(config, instructions),
                 },
             )
-
-        for idx, message in enumerate(
-            self._responses_input_as_messages(request_kwargs.get("input"))
-        ):
-            span.add_event(
-                f"gen_ai.prompt.{idx}",
-                attributes={
-                    "gen_ai.prompt.role": message["role"],
-                    "gen_ai.prompt.content": _cap_content(config, message["content"]),
-                },
-            )
-
-        response_text = None
-        completion_idx = 0
-        for item in output_items:
-            if getattr(item, "type", None) != "message":
-                continue
-            text = _responses_content_to_text(getattr(item, "content", ""))
-            if not text:
-                continue
-            content = _cap_content(config, text)
-            span.add_event(
-                f"gen_ai.completion.{completion_idx}",
-                attributes={
-                    "gen_ai.completion.role": getattr(item, "role", "assistant"),
-                    "gen_ai.completion.content": content,
-                },
-            )
-            if completion_idx == 0:
-                response_text = content
-            completion_idx += 1
-
-        # Set as attribute for the evaluation processor.
-        if response_text:
-            span.set_attribute("gen_ai.response", response_text)
+        record_prompts(span, read_messages(request_kwargs.get("input")), config)
 
     def _add_embedding_content(self, span, result, request_kwargs: dict, config):
         """Attach the embedded text (and optionally vectors) to a span.

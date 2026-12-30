@@ -17,6 +17,7 @@ from typing import Dict, Optional
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor
+from .message_content import MessageContentMixin, record_answers
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ def _cap_content(config, text):
     return text
 
 
-class HuggingFaceInstrumentor(BaseInstrumentor):
+class HuggingFaceInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for HuggingFace Transformers and Inference API.
 
     Instruments:
@@ -776,88 +777,19 @@ class HuggingFaceInstrumentor(BaseInstrumentor):
         return None
 
     def _add_content_events(self, span, result, request_kwargs: dict):
-        """Add prompt and completion content as span events and attributes.
-
-        Args:
-            span: The OpenTelemetry span.
-            result: The API response object.
-            request_kwargs: The original request kwargs.
-        """
+        """Add prompt and completion content as span events and attributes."""
         config = getattr(self, "config", None)
-
-        # Add prompt content events for InferenceClient
-        messages = request_kwargs.get("messages", [])
-        if messages:
-            for idx, message in enumerate(messages):
-                if isinstance(message, dict):
-                    role = message.get("role", "unknown")
-                    content = message.get("content", "")
-                    span.add_event(
-                        f"gen_ai.prompt.{idx}",
-                        attributes={
-                            "gen_ai.prompt.role": role,
-                            "gen_ai.prompt.content": _cap_content(config, content),
-                        },
-                    )
-        elif "prompt" in request_kwargs:
-            # For text_generation calls
-            prompt = request_kwargs["prompt"]
-            span.add_event(
-                "gen_ai.prompt.0",
-                attributes={
-                    "gen_ai.prompt.role": "user",
-                    "gen_ai.prompt.content": _cap_content(config, prompt),
-                },
-            )
-
-        # Add completion content events AND attributes (for evaluation processor)
-        try:
-            response_text = None
-
-            # For InferenceClient responses
-            if hasattr(result, "choices") and result.choices:
-                for idx, choice in enumerate(result.choices):
-                    if hasattr(choice, "message") and hasattr(choice.message, "content"):
-                        content = _cap_content(config, choice.message.content)
-                        if idx == 0:
-                            response_text = content
-                        span.add_event(
-                            f"gen_ai.completion.{idx}",
-                            attributes={
-                                "gen_ai.completion.role": "assistant",
-                                "gen_ai.completion.content": content,
-                            },
-                        )
-            # For text_generation responses
-            elif hasattr(result, "generated_text"):
-                response_text = _cap_content(config, result.generated_text)
-                span.add_event(
-                    "gen_ai.completion.0",
-                    attributes={
-                        "gen_ai.completion.role": "assistant",
-                        "gen_ai.completion.content": response_text,
-                    },
-                )
-            # For pipeline responses (list of dicts)
-            elif isinstance(result, list) and result:
-                for idx, item in enumerate(result):
-                    if isinstance(item, dict) and "generated_text" in item:
-                        response_text = _cap_content(config, item["generated_text"])
-                        span.add_event(
-                            f"gen_ai.completion.{idx}",
-                            attributes={
-                                "gen_ai.completion.role": "assistant",
-                                "gen_ai.completion.content": response_text,
-                            },
-                        )
-                        break  # Only capture first completion
-
-            # Set response as attribute for evaluation processor
-            if response_text:
-                span.set_attribute("gen_ai.response", response_text)
-
-        except Exception as e:
-            logger.debug("Failed to add content events for HuggingFace response: %s", e)
+        if isinstance(result, list):
+            # Pipeline responses: a list of dicts with the generated text.
+            texts = [item.get("generated_text") for item in result if isinstance(item, dict)]
+        else:
+            texts = [getattr(result, "generated_text", None)]
+        texts = [text for text in texts if isinstance(text, str)]
+        if not texts:
+            super()._add_content_events(span, result, request_kwargs)
+            return
+        self._add_prompt_events(span, request_kwargs)
+        record_answers(span, [{"role": "assistant", "content": text} for text in texts], config)
 
     def _instrument_tokenizers(self):
         """Instrument tokenizers to capture original text for content events."""

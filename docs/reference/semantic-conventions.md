@@ -454,6 +454,27 @@ Default behaviour (`off`) emits nothing additional.
 | `gen_ai.prompt.{n}.content.{m}.media_byte_size` | int | size of the captured payload |
 | `gen_ai.prompt.{n}.content.{m}.media_source` | enum | `inline_offloaded` \| `external_url` \| `reference_only` |
 | `gen_ai.completion.{n}.*` | — | mirror namespace for generated content |
+
+### Message events
+
+With content capture on, a chat span carries one `gen_ai.prompt.{n}` event per message that was sent and one
+`gen_ai.completion.{n}` event per answer. A streamed answer is recorded when the stream ends, also when the caller
+leaves it early. A key without a value is left out.
+
+| Event attribute | Meaning |
+|---|---|
+| `gen_ai.prompt.role` / `gen_ai.completion.role` | `system`, `user`, `assistant`, `tool`; `unknown` when the message names none |
+| `….content` | The text. An image, audio or document part is written as `[image_url]`, never as its bytes |
+| `….tool_calls` | JSON list of `{"id", "name", "arguments"}`: the calls the assistant made |
+| `gen_ai.prompt.tool_call_id`, `gen_ai.prompt.name` | Which call a tool result answers, and the tool's name |
+| `….reasoning` | Reasoning the provider returned apart from the answer (`reasoning_content`, thinking blocks, reasoning summaries); `[redacted]` when it is encrypted |
+
+The system prompt is a numbered message, except for the Responses API, where `instructions` are the event
+`gen_ai.prompt.system`. Several tool results in one Anthropic message are several events.
+
+Each text is cut at `GENAI_CONTENT_MAX_LENGTH`, which is **200 characters** unless you set it. OpenTelemetry keeps
+the newest 128 events of a span: for longer conversations set `OTEL_SPAN_EVENT_COUNT_LIMIT`, or the oldest messages,
+the system prompt among them, are dropped.
 | `gen_ai.media.stripped_reason` | enum | `size_exceeded`, `modality_not_allowed`, `redactor_error`, `upload_error` |
 
 Not yet part of upstream OTel GenAI semconv. See

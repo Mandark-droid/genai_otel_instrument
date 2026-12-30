@@ -16,19 +16,9 @@ from opentelemetry import trace
 from ..config import OTelConfig
 from ..server_metrics import get_server_metrics
 from .base import BaseInstrumentor, _StreamTiming, find_base_url_claim
+from .message_content import MessageContentMixin, content_text, read_messages, record_prompts
 
 logger = logging.getLogger(__name__)
-
-
-def _cap_content(config, text):
-    """Bound captured content to config.content_max_length (0/None/unset = unlimited)."""
-    if text is None:
-        return text
-    text = str(text)
-    max_len = getattr(config, "content_max_length", 0) if config else 0
-    if isinstance(max_len, int) and max_len > 0:
-        return text[:max_len]
-    return text
 
 
 def _measured_iter(wrapped, instrumentor, span, timing, model):
@@ -111,6 +101,7 @@ class _MeasuredStreamManagerBase:
         # Timed from __enter__, not from the stream() call: stream() only
         # builds the manager, the request is issued on entry.
         self._timing = _StreamTiming(time.time())
+        self._timing.answer = self._instrumentor._streamed_answer()
         try:
             self._token = otel_context.attach(trace.set_span_in_context(self._span))
         except Exception as e:  # noqa: BLE001 - context must not break the call
@@ -134,6 +125,9 @@ class _MeasuredStreamManagerBase:
             # measured variant records that before it ends the span.
             self._instrumentor._fail_measured_stream(self._span, timing, self._model, exc)
             return
+        if timing.answer is not None and not timing.answer.answers():
+            # get_final_message() and text_stream read past the measured events.
+            timing.answer.add_finished(self._final_message())
         if timing.usage is None:
             # Nothing was observed during iteration, so the caller took the
             # answer some other way. The accumulated message still carries the
@@ -141,6 +135,13 @@ class _MeasuredStreamManagerBase:
             # of how the caller chose to read the stream.
             self._instrumentor._adopt_final_usage(timing, self._stream)
         self._instrumentor._finalize_stream(self._span, timing, self._model)
+
+    def _final_message(self):
+        """The message the SDK put together, or None before its first event."""
+        try:
+            return getattr(self._stream, "current_message_snapshot", None)
+        except Exception:  # noqa: BLE001 - a bare assert in the SDK
+            return None
 
 
 class _MeasuredStreamManager(_MeasuredStreamManagerBase):
@@ -187,7 +188,7 @@ class _MeasuredAsyncStreamManager(_MeasuredStreamManagerBase):
             self._finish(exc)
 
 
-class AnthropicInstrumentor(BaseInstrumentor):
+class AnthropicInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for Anthropic Claude SDK.
 
     Anthropic Python SDK 1.14+ emits native OTel spans by default. When those
@@ -378,6 +379,9 @@ class AnthropicInstrumentor(BaseInstrumentor):
             except Exception as e:  # noqa: BLE001 - never break the caller's call
                 logger.debug("Could not start span for anthropic.messages.stream: %s", e)
                 span = None
+
+            if span is not None:
+                instrumentor._record_stream_prompts(span, kwargs)
 
             # A streamed request is checked before it is built, like any other.
             # This path opens its own span and ran no block policy at all.
@@ -596,48 +600,10 @@ class AnthropicInstrumentor(BaseInstrumentor):
         if merged:
             timing.usage = merged
 
-    def _add_content_events(self, span, result, request_kwargs: dict):
-        """Add prompt and completion content as span events and attributes.
-
-        Args:
-            span: The OpenTelemetry span.
-            result: The API response object.
-            request_kwargs: The original request kwargs.
-        """
-        config = getattr(self, "config", None)
-
-        # Add prompt content events
-        messages = request_kwargs.get("messages", [])
-        for idx, message in enumerate(messages):
-            if isinstance(message, dict):
-                role = message.get("role", "unknown")
-                content = message.get("content", "")
-                span.add_event(
-                    f"gen_ai.prompt.{idx}",
-                    attributes={
-                        "gen_ai.prompt.role": role,
-                        "gen_ai.prompt.content": _cap_content(config, content),
-                    },
-                )
-
-        # Add completion content events AND attributes (for evaluation processor)
-        if hasattr(result, "content") and result.content:
-            response_text = None
-            for idx, content_block in enumerate(result.content):
-                if hasattr(content_block, "text"):
-                    content = _cap_content(config, content_block.text)
-                    # Add as event for observability
-                    span.add_event(
-                        f"gen_ai.completion.{idx}",
-                        attributes={
-                            "gen_ai.completion.role": "assistant",
-                            "gen_ai.completion.content": content,
-                        },
-                    )
-                    # Capture first text block for evaluation
-                    if idx == 0:
-                        response_text = content
-
-            # Set as attribute for evaluation processor
-            if response_text:
-                span.set_attribute("gen_ai.response", response_text)
+    def _add_prompt_events(self, span, request_kwargs: dict) -> None:
+        """Record what was sent, with the system prompt, which is no message here, first."""
+        messages = read_messages(request_kwargs.get("messages"))
+        system = request_kwargs.get("system")
+        if isinstance(system, (str, list, tuple)) and system:
+            messages.insert(0, {"role": "system", "content": content_text(system)})
+        record_prompts(span, messages, getattr(self, "config", None))

@@ -11,6 +11,7 @@ from typing import Any, Dict, Optional
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor, register_base_url_claim
+from .message_content import MessageContentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ def _cap_content(config, text):
     return text
 
 
-class OpenRouterInstrumentor(BaseInstrumentor):
+class OpenRouterInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for OpenRouter API (OpenAI-compatible interface)"""
 
     # Content keys: dropped with content capture off (BaseInstrumentor.CONTENT_ATTRIBUTES).
@@ -374,41 +375,7 @@ class OpenRouterInstrumentor(BaseInstrumentor):
             self._add_embedding_content(span, result, request_kwargs, config)
             return
 
-        # Add prompt content events
-        messages = request_kwargs.get("messages", [])
-        for idx, message in enumerate(messages):
-            if isinstance(message, dict):
-                role = message.get("role", "unknown")
-                content = message.get("content", "")
-                span.add_event(
-                    f"gen_ai.prompt.{idx}",
-                    attributes={
-                        "gen_ai.prompt.role": role,
-                        "gen_ai.prompt.content": _cap_content(config, content),
-                    },
-                )
-
-        # Add completion content events AND attributes (for evaluation processor)
-        if hasattr(result, "choices") and result.choices:
-            response_text = None
-            for idx, choice in enumerate(result.choices):
-                if hasattr(choice, "message") and hasattr(choice.message, "content"):
-                    content = _cap_content(config, choice.message.content)
-                    # Add as event for observability
-                    span.add_event(
-                        f"gen_ai.completion.{idx}",
-                        attributes={
-                            "gen_ai.completion.role": "assistant",
-                            "gen_ai.completion.content": content,
-                        },
-                    )
-                    # Capture first completion for evaluation
-                    if idx == 0:
-                        response_text = content
-
-            # Set as attribute for evaluation processor
-            if response_text:
-                span.set_attribute("gen_ai.response", response_text)
+        super()._add_content_events(span, result, request_kwargs)
 
     def _add_embedding_content(self, span, result, request_kwargs: dict, config):
         """Attach the embedded text (and optionally vectors) to a span."""

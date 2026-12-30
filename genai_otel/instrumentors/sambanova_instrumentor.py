@@ -10,6 +10,7 @@ from typing import Any, Dict, Optional
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor
+from .message_content import MessageContentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ def _cap_content(config, text):
     return text
 
 
-class SambaNovaInstrumentor(BaseInstrumentor):
+class SambaNovaInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for SambaNova"""
 
     def __init__(self):

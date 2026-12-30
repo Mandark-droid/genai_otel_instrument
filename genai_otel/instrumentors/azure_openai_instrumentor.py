@@ -14,6 +14,7 @@ from opentelemetry.trace import Status, StatusCode
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor
+from .message_content import MessageContentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ def _cap_content(config, text):
     return text
 
 
-class AzureOpenAIInstrumentor(BaseInstrumentor):
+class AzureOpenAIInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for Azure OpenAI"""
 
     def __init__(self):
@@ -116,7 +117,7 @@ class AzureOpenAIInstrumentor(BaseInstrumentor):
                         handed_to_stream = True
                         return value
 
-                    self._record_result_metrics(span, result, 0)
+                    self._record_result_metrics(span, result, 0, kwargs)
 
                     # Capture response content for evaluation support
                     response_attrs = self._extract_response_attributes(result)

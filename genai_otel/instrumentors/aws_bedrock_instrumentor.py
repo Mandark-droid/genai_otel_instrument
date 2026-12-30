@@ -5,6 +5,14 @@ from typing import Any, Dict, List, Optional
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor
+from .message_content import (
+    MessageContentMixin,
+    content_text,
+    read_answers,
+    read_messages,
+    record_answers,
+    record_prompts,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -239,7 +247,7 @@ def _usage_from_payload(payload: Any) -> Optional[Dict[str, int]]:
     return None
 
 
-class AWSBedrockInstrumentor(BaseInstrumentor):
+class AWSBedrockInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for AWS Bedrock"""
 
     def __init__(self):
@@ -549,6 +557,7 @@ class AWSBedrockInstrumentor(BaseInstrumentor):
             if instrumentor.request_counter:
                 instrumentor.request_counter.add(1, {"operation": span_name})
 
+            instrumentor._record_stream_prompts(span, kwargs)
             result[stream_key] = instrumentor._wrap_streaming_response(
                 stream, span, start_time, model
             )
@@ -693,6 +702,31 @@ class AWSBedrockInstrumentor(BaseInstrumentor):
             return None
         body = _body_dict(body_bytes)
         return _response_body_text(body) if body is not None else None
+
+    def _add_prompt_events(self, span, request_kwargs: dict) -> None:
+        """Record what was sent: Converse parameters, or the JSON body of InvokeModel."""
+        request = request_kwargs
+        if "body" in request_kwargs:
+            request = _body_dict(_body_bytes(request_kwargs["body"]) or b"") or {}
+        prompt = request.get("prompt") or request.get("inputText")
+        messages = read_messages(request.get("messages") or prompt)
+        system = request.get("system")
+        if isinstance(system, (str, list, tuple)) and system:
+            messages.insert(0, {"role": "system", "content": content_text(system)})
+        record_prompts(span, messages, getattr(self, "config", None))
+
+    def _add_content_events(self, span, result, request_kwargs: dict) -> None:
+        """Record what was sent and what came back."""
+        self._add_prompt_events(span, request_kwargs)
+        config = getattr(self, "config", None)
+        answers = read_answers(result)
+        if not answers and hasattr(result, "get"):
+            body = _body_dict(_body_bytes(result.get("body")) or b"") or {}
+            text = _response_body_text(body) if body else None
+            answers = read_answers(body) or (
+                [{"role": "assistant", "content": text}] if text else []
+            )
+        record_answers(span, answers, config)
 
     def _extract_response_attributes(self, result) -> Dict[str, Any]:
         """Extract response attributes from AWS Bedrock response for evaluation support.

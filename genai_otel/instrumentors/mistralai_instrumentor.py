@@ -17,6 +17,7 @@ from opentelemetry.trace import Status, StatusCode
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor
+from .message_content import MessageContentMixin, record_answers
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ def _cap_content(config, text):
     return text
 
 
-class MistralAIInstrumentor(BaseInstrumentor):
+class MistralAIInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for Mistral AI SDK v1.0+"""
 
     def instrument(self, config: OTelConfig):
@@ -155,6 +156,7 @@ class MistralAIInstrumentor(BaseInstrumentor):
             self._apply_block_policies(span, kwargs)
 
             stream = wrapped(*args, **kwargs)
+            self._record_stream_prompts(span, kwargs)
 
             # Wrap the stream with our tracking wrapper
             return self._StreamWrapper(stream, span, self, model, start_time, span_name)
@@ -213,6 +215,7 @@ class MistralAIInstrumentor(BaseInstrumentor):
             self._usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
             self._first_chunk = True
             self._ttft = None
+            self._answer = instrumentor._streamed_answer()
 
         def __iter__(self):
             return self
@@ -266,17 +269,29 @@ class MistralAIInstrumentor(BaseInstrumentor):
                         )
 
                 finally:
+                    self._record_answer()
                     self._span.end()
 
                 raise
+
+        def _record_answer(self):
+            """Record the collected answer, once, before the span ends."""
+            answer, self._answer = self._answer, None
+            if answer is None or not self._span.is_recording():
+                return
+            try:
+                record_answers(self._span, answer.answers(), self._instrumentor.config)
+            except Exception as e:
+                logger.debug(f"Failed to record the streamed Mistral answer: {e}")
 
         def _process_chunk(self, chunk):
             """Process a streaming chunk to extract usage."""
             try:
                 # Mistral streaming chunks have: data.choices[0].delta.content.
-                # We intentionally do NOT accumulate the streamed text here: it was
-                # a dead buffer (never emitted) that held the full response in
-                # memory unbounded. Only token usage from the final chunk is used.
+                # The text is collected only with content capture on, and only up
+                # to a limit (see StreamedAnswer).
+                if self._answer is not None:
+                    self._answer.add(chunk)
                 if hasattr(chunk, "data"):
                     data = chunk.data
                     # Extract usage if available on final chunk
@@ -298,6 +313,7 @@ class MistralAIInstrumentor(BaseInstrumentor):
         def __exit__(self, exc_type, exc_val, exc_tb):
             if exc_type is not None:
                 self._span.record_exception(exc_val)
+            self._record_answer()
             self._span.end()
             return False
 

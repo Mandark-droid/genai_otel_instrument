@@ -18,6 +18,7 @@ from typing import Any, Dict, Optional
 
 from ..config import OTelConfig
 from .base import BaseInstrumentor, register_base_url_claim
+from .message_content import MessageContentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +34,7 @@ def _cap_content(config, text):
     return text
 
 
-class CometAPIInstrumentor(BaseInstrumentor):
+class CometAPIInstrumentor(MessageContentMixin, BaseInstrumentor):
     """Instrumentor for CometAPI (OpenAI- and Anthropic-compatible interfaces)"""
 
     # Content keys: dropped with content capture off (BaseInstrumentor.CONTENT_ATTRIBUTES).
@@ -468,54 +469,7 @@ class CometAPIInstrumentor(BaseInstrumentor):
             self._add_embedding_content(span, result, request_kwargs, config)
             return
 
-        # Add prompt content events
-        messages = request_kwargs.get("messages", [])
-        for idx, message in enumerate(messages):
-            if isinstance(message, dict):
-                role = message.get("role", "unknown")
-                content = message.get("content", "")
-                span.add_event(
-                    f"gen_ai.prompt.{idx}",
-                    attributes={
-                        "gen_ai.prompt.role": role,
-                        "gen_ai.prompt.content": _cap_content(config, content),
-                    },
-                )
-
-        response_text = None
-
-        # OpenAI-compatible responses: completion content from choices
-        if hasattr(result, "choices") and result.choices:
-            for idx, choice in enumerate(result.choices):
-                if hasattr(choice, "message") and hasattr(choice.message, "content"):
-                    content = _cap_content(config, choice.message.content)
-                    span.add_event(
-                        f"gen_ai.completion.{idx}",
-                        attributes={
-                            "gen_ai.completion.role": "assistant",
-                            "gen_ai.completion.content": content,
-                        },
-                    )
-                    if idx == 0:
-                        response_text = content
-        # Anthropic-compatible responses: completion content from content blocks
-        elif hasattr(result, "content") and result.content:
-            for idx, content_block in enumerate(result.content):
-                if hasattr(content_block, "text"):
-                    content = _cap_content(config, content_block.text)
-                    span.add_event(
-                        f"gen_ai.completion.{idx}",
-                        attributes={
-                            "gen_ai.completion.role": "assistant",
-                            "gen_ai.completion.content": content,
-                        },
-                    )
-                    if idx == 0:
-                        response_text = content
-
-        # Set as attribute for evaluation processor
-        if response_text:
-            span.set_attribute("gen_ai.response", response_text)
+        super()._add_content_events(span, result, request_kwargs)
 
     def _add_embedding_content(self, span, result, request_kwargs: dict, config):
         """Attach the embedded text (and optionally vectors) to a span."""
