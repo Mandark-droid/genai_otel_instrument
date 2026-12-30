@@ -238,6 +238,7 @@ def test_no_answer_is_made_up(nothing):
 @pytest.mark.parametrize("use_async", [False, True])
 def test_openai_agent_history(spans, use_async):
     """The common agent loop: the answer object goes back into the history as it is."""
+    pytest.importorskip("openai")
     from openai.types.chat import ChatCompletionMessage
 
     exporter, tracer = spans
