@@ -34,6 +34,8 @@ TraceVerde follows OpenTelemetry semantic conventions for GenAI with additional 
 | `gen_ai.request.choice.count` | int | Number of completions requested (`n`, or Google's `candidate_count`). |
 | `gen_ai.output.type` | string | `json` or `text`, derived from the caller's `response_format`. |
 
+| Attribute | Type | Description |
+|---|---|---|
 | `gen_ai.agent.token_budget` | int | Cumulative token cap configured for the invocation ([semantic-conventions-genai#425](https://github.com/open-telemetry/semantic-conventions-genai/issues/425)). |
 | `gen_ai.agent.token_budget.consumed` | int | Tokens actually consumed across the invocation's inference calls. |
 | `gen_ai.agent.iteration_budget` | int | Configured iteration / turn / recursion limit. |
@@ -64,6 +66,9 @@ TraceVerde follows OpenTelemetry semantic conventions for GenAI with additional 
     An absent `gen_ai.request.*` attribute means the application did not set that
     parameter. The library does not materialise provider defaults, which would
     report a `top_k` or `seed` the application never chose.
+
+| Attribute | Type | Description |
+|---|---|---|
 | `gen_ai.usage.token_count_estimated` | bool | `true` when prompt/completion token counts came from a fallback estimate (e.g. multimodal Ollama responses lacking `prompt_eval_count`, or HuggingFace vision/audio pipelines that don't surface usage). Absent on spans whose tokens come from the provider response. |
 | `gen_ai.usage.image_count` | int | Number of input images counted by the instrumentor for multimodal calls (vision pipelines). |
 | `gen_ai.usage.audio_seconds` | float | Total input audio duration in seconds for ASR / audio pipelines. |
@@ -475,6 +480,9 @@ The system prompt is a numbered message, except for the Responses API, where `in
 Each text is cut at `GENAI_CONTENT_MAX_LENGTH`, which is **200 characters** unless you set it. OpenTelemetry keeps
 the newest 128 events of a span: for longer conversations set `OTEL_SPAN_EVENT_COUNT_LIMIT`, or the oldest messages,
 the system prompt among them, are dropped.
+
+| Attribute | Type | Description |
+|---|---|---|
 | `gen_ai.media.stripped_reason` | enum | `size_exceeded`, `modality_not_allowed`, `redactor_error`, `upload_error` |
 
 Not yet part of upstream OTel GenAI semconv. See
