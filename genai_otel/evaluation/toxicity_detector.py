@@ -703,6 +703,17 @@ class ToxicityDetector:
                 return candidate
         return start
 
+    def _predict_each(self, texts: List[str]) -> Dict[str, List[float]]:
+        """The scores of each category, one per text.
+
+        Detoxify answers a list of one text with plain numbers instead of lists.
+        """
+        predictions = self._detoxify_model.predict(texts)
+        return {
+            category: list(scores) if isinstance(scores, (list, tuple)) else [scores]
+            for category, scores in predictions.items()
+        }
+
     def _predict_whole(self, text: str) -> Dict[str, Any]:
         """The model's score for each of its categories over all of ``text``.
 
@@ -713,7 +724,7 @@ class ToxicityDetector:
             return self._detoxify_model.predict(pieces[0])
         highest: Dict[str, float] = {}
         for first in range(0, len(pieces), _PIECES_PER_CALL):
-            scored = self._detoxify_model.predict(pieces[first : first + _PIECES_PER_CALL])
+            scored = self._predict_each(pieces[first : first + _PIECES_PER_CALL])
             for category, scores in scored.items():
                 top = max(float(score) for score in scores)
                 if category not in highest or top > highest[category]:
@@ -758,7 +769,7 @@ class ToxicityDetector:
                 return [self._detect_with_detoxify(text) for text in texts]
 
             # Get batch predictions
-            predictions = self._detoxify_model.predict(texts)
+            predictions = self._predict_each(texts)
 
             results = []
             for i, text in enumerate(texts):

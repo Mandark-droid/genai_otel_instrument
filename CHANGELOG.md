@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.50.1] - 2026-12-31
+
+### Fixed
+- **A long toxic text could count as not toxic.** A text longer than one pass is read in pieces, sixteen to a call. When
+  one piece was left for the last call, Detoxify answered with numbers instead of lists, the check ended with an error
+  ("'float' object is not iterable") and the text was reported as not toxic. `analyze_batch` with one text had the same fault.
+
 ## [1.50.0] - 2026-12-31
 
 The whole conversation of a model call is recorded, not parts of it. All of this applies only with content capture on.

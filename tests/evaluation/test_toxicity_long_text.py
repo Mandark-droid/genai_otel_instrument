@@ -66,6 +66,8 @@ class _Model:
         if isinstance(text, str):
             return self._scores(text)
         each = [self._scores(item) for item in text]
+        if len(each) == 1:  # the library squeezes a list of one text to plain numbers
+            return each[0]
         return {name: [scores[name] for scores in each] for name in each[0]}
 
     def pieces(self):
@@ -287,6 +289,25 @@ def test_the_pieces_are_scored_several_to_a_call():
     per_call = toxicity_detector._PIECES_PER_CALL
     assert all(isinstance(call, list) and 1 <= len(call) <= per_call for call in calls)
     assert len(calls) == -(-len(pieces) // per_call)
+
+
+@pytest.mark.parametrize("last", [1, 2, toxicity_detector._PIECES_PER_CALL])
+@pytest.mark.parametrize("calls_before", [1, 2])
+def test_a_last_call_of_any_size_is_scored(calls_before, last):
+    """One piece left over for the last call used to end the check, and the text counted as not toxic."""
+    detector = _detector()
+    count = calls_before * toxicity_detector._PIECES_PER_CALL + last
+    pieces = [f"piece{number}" for number in range(count - 1)] + ["VILE"]
+    with patch.object(detector, "_pieces", return_value=pieces):
+        result = detector.detect("a long text")
+    assert result.is_toxic and result.max_score == 0.9
+    assert len(detector._detoxify_model.calls[-1]) == last
+
+
+def test_a_batch_of_one_text_is_scored():
+    detector = _detector()
+    (result,) = detector.analyze_batch(["VILE words"])
+    assert result.is_toxic and result.max_score == 0.9
 
 
 class _WideTokenizer(_Tokenizer):
