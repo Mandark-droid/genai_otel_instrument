@@ -1377,6 +1377,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#message-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Message events
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1896,6 +1907,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#message-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Message events
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2061,17 +2083,72 @@
 </tr>
 </tbody>
 </table>
-<p>| <code>gen_ai.agent.token_budget</code> | int | Cumulative token cap configured for the invocation (<a href="https://github.com/open-telemetry/semantic-conventions-genai/issues/425">semantic-conventions-genai#425</a>). |
-| <code>gen_ai.agent.token_budget.consumed</code> | int | Tokens actually consumed across the invocation's inference calls. |
-| <code>gen_ai.agent.iteration_budget</code> | int | Configured iteration / turn / recursion limit. |
-| <code>gen_ai.agent.iteration_budget.consumed</code> | int | Inference calls completed during the invocation. |
-| <code>gen_ai.latency.time_in_queue</code> | float | Scheduler queue wait, seconds (self-hosted engines). |
-| <code>gen_ai.latency.time_to_first_token</code> | float | TTFT, seconds. |
-| <code>gen_ai.latency.e2e</code> | float | End-to-end request latency, seconds. |
-| <code>gen_ai.latency.time_in_model_prefill</code> | float | Prefill phase duration, seconds. |
-| <code>gen_ai.latency.time_in_model_decode</code> | float | Decode phase duration, seconds. |
-| <code>gen_ai.latency.time_in_model_inference</code> | float | Total on-engine inference duration, seconds. |
-| <code>gen_ai.request.id</code> | string | Engine-assigned request id (vLLM / SGLang). |</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_ai.agent.token_budget</code></td>
+<td>int</td>
+<td>Cumulative token cap configured for the invocation (<a href="https://github.com/open-telemetry/semantic-conventions-genai/issues/425">semantic-conventions-genai#425</a>).</td>
+</tr>
+<tr>
+<td><code>gen_ai.agent.token_budget.consumed</code></td>
+<td>int</td>
+<td>Tokens actually consumed across the invocation's inference calls.</td>
+</tr>
+<tr>
+<td><code>gen_ai.agent.iteration_budget</code></td>
+<td>int</td>
+<td>Configured iteration / turn / recursion limit.</td>
+</tr>
+<tr>
+<td><code>gen_ai.agent.iteration_budget.consumed</code></td>
+<td>int</td>
+<td>Inference calls completed during the invocation.</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.time_in_queue</code></td>
+<td>float</td>
+<td>Scheduler queue wait, seconds (self-hosted engines).</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.time_to_first_token</code></td>
+<td>float</td>
+<td>TTFT, seconds.</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.e2e</code></td>
+<td>float</td>
+<td>End-to-end request latency, seconds.</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.time_in_model_prefill</code></td>
+<td>float</td>
+<td>Prefill phase duration, seconds.</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.time_in_model_decode</code></td>
+<td>float</td>
+<td>Decode phase duration, seconds.</td>
+</tr>
+<tr>
+<td><code>gen_ai.latency.time_in_model_inference</code></td>
+<td>float</td>
+<td>Total on-engine inference duration, seconds.</td>
+</tr>
+<tr>
+<td><code>gen_ai.request.id</code></td>
+<td>string</td>
+<td>Engine-assigned request id (vLLM / SGLang).</td>
+</tr>
+</tbody>
+</table>
 <div class="admonition note">
 <p class="admonition-title">Engine latency keys are the de-facto vocabulary, not ours</p>
 <p><code>gen_ai.latency.*</code> is emitted verbatim as vLLM and SGLang define it, and as
@@ -2094,11 +2171,42 @@ relationship for such a call.</p>
 parameter. The library does not materialise provider defaults, which would
 report a <code>top_k</code> or <code>seed</code> the application never chose.</p>
 </div>
-<p>| <code>gen_ai.usage.token_count_estimated</code> | bool | <code>true</code> when prompt/completion token counts came from a fallback estimate (e.g. multimodal Ollama responses lacking <code>prompt_eval_count</code>, or HuggingFace vision/audio pipelines that don't surface usage). Absent on spans whose tokens come from the provider response. |
-| <code>gen_ai.usage.image_count</code> | int | Number of input images counted by the instrumentor for multimodal calls (vision pipelines). |
-| <code>gen_ai.usage.audio_seconds</code> | float | Total input audio duration in seconds for ASR / audio pipelines. |
-| <code>gen_ai.usage.audio_duration_seconds</code> | float | Canonical total input audio duration in seconds for speech-to-text and audio pipelines. |
-| <code>gen_ai.operation.name</code> | string | Operation being performed (<code>chat</code>, <code>embeddings</code>) |</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_ai.usage.token_count_estimated</code></td>
+<td>bool</td>
+<td><code>true</code> when prompt/completion token counts came from a fallback estimate (e.g. multimodal Ollama responses lacking <code>prompt_eval_count</code>, or HuggingFace vision/audio pipelines that don't surface usage). Absent on spans whose tokens come from the provider response.</td>
+</tr>
+<tr>
+<td><code>gen_ai.usage.image_count</code></td>
+<td>int</td>
+<td>Number of input images counted by the instrumentor for multimodal calls (vision pipelines).</td>
+</tr>
+<tr>
+<td><code>gen_ai.usage.audio_seconds</code></td>
+<td>float</td>
+<td>Total input audio duration in seconds for ASR / audio pipelines.</td>
+</tr>
+<tr>
+<td><code>gen_ai.usage.audio_duration_seconds</code></td>
+<td>float</td>
+<td>Canonical total input audio duration in seconds for speech-to-text and audio pipelines.</td>
+</tr>
+<tr>
+<td><code>gen_ai.operation.name</code></td>
+<td>string</td>
+<td>Operation being performed (<code>chat</code>, <code>embeddings</code>)</td>
+</tr>
+</tbody>
+</table>
 <div class="admonition note">
 <p class="admonition-title">Cost lives under <code>gen_ai.usage.cost.*</code></p>
 <p>Earlier revisions of this page listed <code>gen_ai.cost.amount</code> as the cost
@@ -3094,6 +3202,56 @@ Default behaviour (<code>off</code>) emits nothing additional.</p>
 <td>—</td>
 <td>mirror namespace for generated content</td>
 </tr>
+</tbody>
+</table>
+<h3 id="message-events">Message events<a class="headerlink" href="#message-events" title="Permanent link">&para;</a></h3>
+<p>With content capture on, a chat span carries one <code>gen_ai.prompt.{n}</code> event per message that was sent and one
+<code>gen_ai.completion.{n}</code> event per answer. A streamed answer is recorded when the stream ends, also when the caller
+leaves it early. A key without a value is left out.</p>
+<table>
+<thead>
+<tr>
+<th>Event attribute</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_ai.prompt.role</code> / <code>gen_ai.completion.role</code></td>
+<td><code>system</code>, <code>user</code>, <code>assistant</code>, <code>tool</code>; <code>unknown</code> when the message names none</td>
+</tr>
+<tr>
+<td><code>….content</code></td>
+<td>The text. An image, audio or document part is written as <code>[image_url]</code>, never as its bytes</td>
+</tr>
+<tr>
+<td><code>….tool_calls</code></td>
+<td>JSON list of <code>{"id", "name", "arguments"}</code>: the calls the assistant made</td>
+</tr>
+<tr>
+<td><code>gen_ai.prompt.tool_call_id</code>, <code>gen_ai.prompt.name</code></td>
+<td>Which call a tool result answers, and the tool's name</td>
+</tr>
+<tr>
+<td><code>….reasoning</code></td>
+<td>Reasoning the provider returned apart from the answer (<code>reasoning_content</code>, thinking blocks, reasoning summaries); <code>[redacted]</code> when it is encrypted</td>
+</tr>
+</tbody>
+</table>
+<p>The system prompt is a numbered message, except for the Responses API, where <code>instructions</code> are the event
+<code>gen_ai.prompt.system</code>. Several tool results in one Anthropic message are several events.</p>
+<p>Each text is cut at <code>GENAI_CONTENT_MAX_LENGTH</code>, which is <strong>200 characters</strong> unless you set it. OpenTelemetry keeps
+the newest 128 events of a span: for longer conversations set <code>OTEL_SPAN_EVENT_COUNT_LIMIT</code>, or the oldest messages,
+the system prompt among them, are dropped.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><code>gen_ai.media.stripped_reason</code></td>
 <td>enum</td>
